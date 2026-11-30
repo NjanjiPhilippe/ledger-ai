@@ -11,6 +11,21 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      # A real PostgreSQL for JournalImmutabilityPostgresTest (the other tests run on H2).
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: ledgerai_test
+          POSTGRES_USER: ledgerai
+          POSTGRES_PASSWORD: ledgerai
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ledgerai -d ledgerai_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     defaults:
       run:
         working-directory: backend
@@ -22,8 +37,11 @@ jobs:
           java-version: "21"
           cache: maven
           cache-dependency-path: backend/pom.xml
-      # Unit, slice, architecture (ArchUnit) and security tests; no Docker needed (H2).
+      # Unit, slice, architecture (ArchUnit) and security tests run on H2; the database immutability test runs on
+      # the PostgreSQL service above.
       - run: ./mvnw -B -ntp verify
+        env:
+          LEDGERAI_TEST_POSTGRES_URL: jdbc:postgresql://localhost:5432/ledgerai_test
 
   frontend:
     runs-on: ubuntu-latest
