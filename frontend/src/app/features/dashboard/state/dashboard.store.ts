@@ -1,11 +1,20 @@
 import { computed, inject, Injectable, signal, WritableSignal } from '@angular/core';
-import { Observable } from 'rxjs';
+import { forkJoin, Observable } from 'rxjs';
 import {
   AccountType,
+  JournalEntryStatus,
   PagedAccounts,
   PagedJournalEntries,
   TrialBalance,
 } from '../../../core/api/api-types';
+import {
+  abs,
+  parseDecimal,
+  subtract,
+  sum,
+  toDecimalString,
+  ZERO,
+} from '../../../shared/money/decimal';
 import { DashboardApi } from '../data-access/dashboard.api';
 
 export type LoadStatus = 'loading' | 'loaded' | 'error';
@@ -50,7 +59,37 @@ export class DashboardStore {
     return counts;
   });
 
+  readonly statusCounts = signal<Loadable<Record<JournalEntryStatus, number>>>(LOADING);
+
+  /** The headline figures, computed exactly from the trial balance (balances are on each type's normal side). */
+  readonly figures = computed(() => {
+    const report = this.trialBalance().data;
+    if (!report) {
+      return null;
+    }
+    const dec = (value: string) => parseDecimal(value) ?? ZERO;
+    const of = (type: AccountType) =>
+      sum(report.lines.filter((l) => l.accountType === type).map((l) => dec(l.balance)));
+    return {
+      assets: toDecimalString(of('ASSET')),
+      netResult: toDecimalString(subtract(of('REVENUE'), of('EXPENSE'))),
+      gap: toDecimalString(abs(subtract(dec(report.totalDebits), dec(report.totalCredits)))),
+    };
+  });
+
+  loadStatusCounts(): void {
+    this.fetch(
+      forkJoin({
+        DRAFT: this.api.countEntries('DRAFT'),
+        POSTED: this.api.countEntries('POSTED'),
+        REVERSED: this.api.countEntries('REVERSED'),
+      }),
+      this.statusCounts,
+    );
+  }
+
   load(): void {
+    this.loadStatusCounts();
     this.loadTrialBalance();
     this.loadEntries();
     this.loadAccounts();

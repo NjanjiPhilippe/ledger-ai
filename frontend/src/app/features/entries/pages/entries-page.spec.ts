@@ -10,7 +10,7 @@ import { EntriesApi } from '../data-access/entries.api';
 import { EntriesPage } from './entries-page';
 
 describe('EntriesPage', () => {
-  const api = { list: vi.fn(), accounts: vi.fn() };
+  const api = { list: vi.fn(), accounts: vi.fn(), post: vi.fn(), reverse: vi.fn() };
 
   async function open(roles: string[] = ['viewer']) {
     localStorage.clear();
@@ -62,6 +62,33 @@ describe('EntriesPage', () => {
     expect(q((await open(['viewer'])).element, 'new-entry')).toBeNull();
     TestBed.resetTestingModule();
     expect(q((await open(['accountant'])).element, 'new-entry')).not.toBeNull();
+  });
+
+  it('posts a draft from its row menu, once confirmed, then reloads', async () => {
+    const { fixture, element } = await open(['accountant']);
+    api.post.mockReset().mockReturnValue(of({ ...DRAFT_ENTRY, status: 'POSTED' }));
+    const rows = () => element.querySelectorAll<HTMLElement>('[data-testid="entry-row"]');
+
+    (rows()[1].querySelector('[data-testid="row-menu"]') as HTMLElement).click();
+    await fixture.whenStable();
+    q(element, 'action-post')?.click();
+    await fixture.whenStable();
+    expect(api.post).not.toHaveBeenCalled();
+    q(element, 'confirm-ok')?.click();
+    await fixture.whenStable();
+
+    expect(api.post).toHaveBeenCalledWith(DRAFT_ENTRY.id);
+    expect(api.list).toHaveBeenCalledTimes(2);
+  });
+
+  it('offers only the details to a viewer', async () => {
+    const { fixture, element } = await open(['viewer']);
+
+    q(element, 'row-menu')?.click();
+    await fixture.whenStable();
+
+    expect(q(element, 'action-view')).not.toBeNull();
+    expect(q(element, 'action-reverse')).toBeNull();
   });
 
   it('filters by status and by dates, then clears the filters', async () => {

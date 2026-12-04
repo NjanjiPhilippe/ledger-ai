@@ -28,11 +28,7 @@ import { EntryTotals } from '../ui/entry-totals';
             data-testid="error"
           >
             <p>{{ 'entry.accountsFailed' | transloco }}</p>
-            <button
-              type="button"
-              class="mt-2 rounded-lg bg-ink px-3 py-1.5 text-sm font-medium text-white hover:bg-ink-soft"
-              (click)="store.load()"
-            >
+            <button type="button" class="btn btn-primary mt-2" (click)="store.load()">
               {{ 'common.retry' | transloco }}
             </button>
           </div>
@@ -50,10 +46,7 @@ import { EntryTotals } from '../ui/entry-totals';
             >
               <app-icon name="landmark" class="size-8" />
               <p>{{ 'entry.noAccounts' | transloco }}</p>
-              <a
-                routerLink="/accounts"
-                class="rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-white hover:bg-ink-soft"
-              >
+              <a routerLink="/accounts" class="btn btn-primary">
                 {{ 'nav.accounts' | transloco }}
               </a>
             </div>
@@ -73,7 +66,7 @@ import { EntryTotals } from '../ui/entry-totals';
                       type="text"
                       maxlength="200"
                       autocomplete="off"
-                      class="w-full rounded-lg border bg-white px-3.5 py-2.5 focus:border-mint focus:outline-none focus:ring-2 focus:ring-mint"
+                      class="w-full rounded-lg border bg-white px-3.5 py-2.5 focus:border-sky focus:outline-none focus:ring-2 focus:ring-sky"
                       [class]="
                         store.submitted() && store.descriptionMissing()
                           ? 'border-negative'
@@ -95,7 +88,7 @@ import { EntryTotals } from '../ui/entry-totals';
                     </label>
                     <select
                       id="entry-currency"
-                      class="w-full rounded-lg border border-silver bg-white px-3 py-2.5 focus:border-mint focus:outline-none focus:ring-2 focus:ring-mint"
+                      class="w-full rounded-lg border border-silver bg-white px-3 py-2.5 focus:border-sky focus:outline-none focus:ring-2 focus:ring-sky"
                       (change)="store.setCurrency($any($event.target).value)"
                     >
                       @for (currency of store.currencies(); track currency) {
@@ -137,15 +130,12 @@ import { EntryTotals } from '../ui/entry-totals';
               </section>
 
               <footer class="flex flex-wrap justify-end gap-3">
-                <a
-                  routerLink="/"
-                  class="rounded-full border border-silver bg-white px-5 py-2.5 text-sm font-medium hover:bg-fog"
-                >
+                <a routerLink="/entries" class="btn btn-neutral">
                   {{ 'entry.cancel' | transloco }}
                 </a>
                 <button
                   type="button"
-                  class="rounded-full border border-ink bg-white px-5 py-2.5 text-sm font-medium text-ink hover:bg-fog disabled:opacity-60"
+                  class="btn btn-soft"
                   [disabled]="saving()"
                   (click)="save(false)"
                   data-testid="save-draft"
@@ -154,7 +144,7 @@ import { EntryTotals } from '../ui/entry-totals';
                 </button>
                 <button
                   type="button"
-                  class="rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-white shadow-card hover:bg-ink-soft disabled:opacity-60"
+                  class="btn btn-primary"
                   [disabled]="saving()"
                   (click)="save(true)"
                   data-testid="save-post"

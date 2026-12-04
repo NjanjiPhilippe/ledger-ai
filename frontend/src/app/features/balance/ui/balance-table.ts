@@ -79,26 +79,20 @@ import { AppIcon, IconName } from '../../../shared/ui/icon';
           </tbody>
         }
         <tfoot>
-          <tr class="bg-ink text-white" data-testid="balance-total">
+          <tr class="bg-azure text-white" data-testid="balance-total">
             <th scope="row" class="rounded-bl-2xl px-5 py-4 text-left font-bold">
               <span class="inline-flex items-center gap-2">
                 <app-icon
                   [name]="balanced() ? 'checkCircle' : 'alertTriangle'"
-                  class="size-[18px] text-mint"
+                  class="size-[18px] "
                 />
                 {{ 'balance.grandTotal' | transloco }}
               </span>
             </th>
-            <td
-              class="px-5 py-4 text-right font-bold tabular-nums text-mint"
-              data-testid="grand-debits"
-            >
+            <td class="px-5 py-4 text-right font-bold tabular-nums " data-testid="grand-debits">
               {{ totalDebits() | money: currency() }}
             </td>
-            <td
-              class="px-5 py-4 text-right font-bold tabular-nums text-mint"
-              data-testid="grand-credits"
-            >
+            <td class="px-5 py-4 text-right font-bold tabular-nums " data-testid="grand-credits">
               {{ totalCredits() | money: currency() }}
             </td>
             <td class="rounded-br-2xl"></td>

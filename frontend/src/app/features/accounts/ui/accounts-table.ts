@@ -2,16 +2,17 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ACCOUNT_TYPE_ICONS } from '../../../shared/ui/account-type-icons';
 import { AppIcon, IconName } from '../../../shared/ui/icon';
+import { RowMenu } from '../../../shared/ui/row-menu';
 import { AccountResponse, AccountType } from '../../../core/api/api-types';
 
 /** Presentation only: receives accounts, renders them, knows nothing about the API or the state. */
 @Component({
   selector: 'app-accounts-table',
-  imports: [TranslocoPipe, AppIcon],
+  imports: [TranslocoPipe, AppIcon, RowMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
   template: `
-    <div class="overflow-x-auto rounded-2xl border border-mist bg-white shadow-card">
+    <div class="rounded-2xl border border-mist bg-white shadow-card">
       <table class="min-w-full divide-y divide-mist text-sm">
         <thead class="text-left text-xs uppercase tracking-wider text-graphite">
           <tr>
@@ -64,16 +65,20 @@ import { AccountResponse, AccountType } from '../../../core/api/api-types';
               </td>
               @if (canEdit()) {
                 <td class="px-4 py-2.5 text-right">
-                  <button
-                    type="button"
-                    class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-graphite hover:bg-fog hover:text-ink"
-                    [attr.aria-label]="'accounts.edit' | transloco: { name: account.name }"
-                    (click)="edit.emit(account)"
-                    data-testid="edit-account"
-                  >
-                    <app-icon name="pencil" class="size-3.5" />
-                    {{ 'accounts.editShort' | transloco }}
-                  </button>
+                  <app-row-menu
+                    [label]="'common.actions' | transloco: { name: account.name }"
+                    [actions]="[
+                      { id: 'edit', label: ('accounts.edit' | transloco) },
+                      {
+                        id: 'toggle',
+                        label:
+                          ((account.active ? 'accounts.deactivate' : 'accounts.activate')
+                          | transloco),
+                        danger: account.active,
+                      },
+                    ]"
+                    (chosen)="$event === 'edit' ? edit.emit(account) : toggleActive.emit(account)"
+                  />
                 </td>
               }
             </tr>
@@ -87,6 +92,7 @@ export class AccountsTable {
   readonly accounts = input.required<readonly AccountResponse[]>();
   readonly canEdit = input(false);
   readonly edit = output<AccountResponse>();
+  readonly toggleActive = output<AccountResponse>();
 
   protected iconOf(type: AccountType): IconName {
     return ACCOUNT_TYPE_ICONS[type];

@@ -3,9 +3,9 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { JournalEntryStatus } from '../../core/api/api-types';
 
 const CLASSES: Record<JournalEntryStatus, string> = {
-  DRAFT: 'bg-fog text-graphite',
+  DRAFT: 'bg-accent/10 text-accent-deep',
   POSTED: 'bg-positive-soft text-positive',
-  REVERSED: 'bg-negative-soft text-negative',
+  REVERSED: 'bg-neutral-soft text-graphite',
 };
 
 /** The status of a journal entry as a small translated pill, the same everywhere. */
