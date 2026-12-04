@@ -11,11 +11,16 @@
     "newEntry": "New entry",
     "entries": "Journal entries",
     "balance": "Trial balance",
-    "advisor": "AI advisor"
+    "advisor": "AI advisor",
+    "users": "Users"
   },
   "auth": {
     "signedInAs": "Signed in as {{name}}",
-    "logout": "Sign out"
+    "logout": "Sign out",
+    "confirmLogout": {
+      "title": "Sign out?",
+      "message": "You will have to sign in again to reach your ledger."
+    }
   },
   "roles": {
     "viewer": "Viewer",
@@ -73,9 +78,11 @@
     "retry": "Try again",
     "previous": "Previous",
     "next": "Next",
-    "pageOf": "Page {{page}} of {{total}}",
     "unknownAccount": "Unknown account",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "close": "Close",
+    "pagination": "Pagination",
+    "actions": "Actions for {{name}}"
   },
   "accounts": {
     "title": "Accounts",
@@ -95,8 +102,6 @@
     },
     "new": "New account",
     "noMatch": "No account matches these filters.",
-    "edit": "Edit {{name}}",
-    "editShort": "Edit",
     "created": "Account \"{{name}}\" created",
     "updated": "Account \"{{name}}\" updated",
     "filters": {
@@ -119,7 +124,13 @@
       "activeHint": "An inactive account no longer accepts new entries.",
       "save": "Save",
       "cancel": "Cancel"
-    }
+    },
+    "deactivate": "Deactivate",
+    "activate": "Reactivate",
+    "confirmDeactivate": {
+      "title": "Deactivate this account?"
+    },
+    "edit": "Edit"
   },
   "accountType": {
     "ASSET": "Asset",
@@ -139,27 +150,21 @@
     "back": "Back to home"
   },
   "dashboard": {
-    "welcome": "Welcome back, {{name}}",
-    "subtitle": "Here is where your ledger stands today.",
-    "roles": "Your roles",
     "noRoles": "No role assigned",
     "kpi": {
       "label": "Key figures",
-      "accounts": "Accounts",
-      "accountsHint": "{{active}} active out of {{total}}",
       "debits": "Total debits",
-      "debitsHint": "Everything recorded as debit",
       "credits": "Total credits",
-      "creditsHint": "Everything recorded as credit",
-      "ledger": "Ledger",
       "balanced": "Balanced",
       "balancedHint": "Debits equal credits",
       "unbalanced": "Out of balance",
-      "unbalancedHint": "Debits and credits differ"
+      "unbalancedHint": "Debits and credits differ",
+      "assets": "Total assets",
+      "net": "Net result",
+      "netHint": "Revenue minus expenses",
+      "gapHint": "Difference: {{gap}}"
     },
     "trialBalance": {
-      "title": "Trial balance",
-      "empty": "No account has any movement yet.",
       "total": "Total",
       "columns": {
         "account": "Account",
@@ -175,6 +180,15 @@
       "title": "Recent journal entries",
       "empty": "No journal entry has been recorded yet.",
       "viewAll": "View all"
+    },
+    "title": "Dashboard",
+    "charts": {
+      "movements": "Debits and credits by account",
+      "statuses": "Entries by status",
+      "assets": "Asset breakdown",
+      "entries": "entries",
+      "accounts": "accounts",
+      "empty": "Nothing to chart yet."
     }
   },
   "entryStatus": {
@@ -257,7 +271,8 @@
       "message": "A new entry with opposite debits and credits is posted, and this one is marked as reversed. This cannot be undone."
     },
     "postedToast": "Entry \"{{description}}\" posted",
-    "reversedToast": "Entry \"{{description}}\" reversed"
+    "reversedToast": "Entry \"{{description}}\" reversed",
+    "view": "View details"
   },
   "balance": {
     "title": "Trial balance",
@@ -287,7 +302,9 @@
         "label": "Net result",
         "hint": "Revenue minus expenses over the period."
       }
-    }
+    },
+    "debitShare": "Debit breakdown",
+    "creditShare": "Credit breakdown"
   },
   "advisor": {
     "badge": "AI advisor",
@@ -322,6 +339,22 @@
       "COMPLIANCE": "Compliance",
       "GROWTH": "Growth",
       "GENERAL": "General"
+    }
+  },
+  "user": {
+    "menu": "Account menu",
+    "profile": "Edit profile",
+    "password": "Change password"
+  },
+  "users": {
+    "title": "Users",
+    "new": "New user",
+    "unavailable": "User management is not available yet: the server does not offer it for now.",
+    "rolesTitle": "What each role can do",
+    "can": {
+      "viewer": "Reads accounts, entries, the trial balance and the advisor.",
+      "accountant": "Also creates accounts, records and posts entries.",
+      "admin": "Also edits accounts, reverses entries and manages users."
     }
   }
 }

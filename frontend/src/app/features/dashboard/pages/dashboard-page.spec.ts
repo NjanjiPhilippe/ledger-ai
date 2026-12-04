@@ -10,7 +10,12 @@ import { DashboardApi } from '../data-access/dashboard.api';
 import { DashboardPage } from './dashboard-page';
 
 describe('DashboardPage', () => {
-  const api = { trialBalance: vi.fn(), recentEntries: vi.fn(), accounts: vi.fn() };
+  const api = {
+    trialBalance: vi.fn(),
+    recentEntries: vi.fn(),
+    accounts: vi.fn(),
+    countEntries: vi.fn(),
+  };
 
   async function open(roles: string[] = ['admin']) {
     localStorage.clear();
@@ -38,34 +43,35 @@ describe('DashboardPage', () => {
     api.trialBalance.mockReset().mockReturnValue(of(TRIAL_BALANCE));
     api.recentEntries.mockReset().mockReturnValue(of(ENTRIES));
     api.accounts.mockReset().mockReturnValue(of(ACCOUNTS));
+    api.countEntries.mockReset().mockReturnValue(of(2));
   });
 
-  it('welcomes the user by name and lists their roles', async () => {
-    const { element } = await open(['admin']);
-
-    expect(text(element, 'h1')).toBe('Welcome back, Ada Admin');
-    expect(text(element, '[data-testid="roles"]')).toBe('Administrator');
-  });
+  const all = (element: HTMLElement, selector: string) =>
+    Array.from(element.querySelectorAll(selector)).map((e) =>
+      e.textContent?.replace(/\s+/g, ' ').trim(),
+    );
 
   it('shows the key figures', async () => {
     const { element } = await open();
 
-    const values = Array.from(element.querySelectorAll('[data-testid="kpi-value"]')).map((e) =>
-      e.textContent?.replace(/\s+/g, ' ').trim(),
-    );
-    // The currency symbol and decimals come from the browser's ICU data (XAF is written "FCFA"): only check the figure.
-    expect(values[0]).toBe('3');
+    const values = all(element, '[data-testid="kpi-value"]');
+    // The currency symbol and decimals come from the browser's ICU data: only check the figure.
+    expect(values[0]).toMatch(/2,450,000/);
     expect(values[1]).toMatch(/2,450,000/);
     expect(values[2]).toMatch(/2,450,000/);
-    expect(values[3]).toBe('Balanced');
+    expect(values[3]).toMatch(/2,450,000/);
+    expect(all(element, '[data-testid="kpi-hint"]')[1]).toBe('Balanced');
   });
 
-  it('lists the trial balance and the recent entries with names, never identifiers', async () => {
+  it('counts the entries of each status and shows the movements by account name', async () => {
     const { element } = await open();
 
-    expect(element.querySelectorAll('[data-testid="trial-balance-row"]')).toHaveLength(2);
+    expect(api.countEntries).toHaveBeenCalledTimes(3);
+    expect(all(element, '[data-testid="status-chart"] [data-testid="slice"]')[0]).toMatch(
+      /^Posted\s*2\s*33%$/,
+    );
+    expect(element.querySelectorAll('[data-testid="movement"]')).toHaveLength(2);
     expect(text(element, '[data-testid="entry-debited"]')).toBe('Cash');
-    expect(text(element, '[data-testid="entry-credited"]')).toBe('Sales');
     expect(text(element, '[data-testid="entry-status"]')).toBe('Posted');
     expect(element.textContent).not.toMatch(/[0-9a-f]{8}-[0-9a-f]{4}-/);
   });
@@ -75,9 +81,7 @@ describe('DashboardPage', () => {
 
     const { element } = await open();
 
-    expect(
-      Array.from(element.querySelectorAll('[data-testid="kpi-value"]')).at(-1)?.textContent?.trim(),
-    ).toBe('Out of balance');
+    expect(all(element, '[data-testid="kpi-hint"]')[1]).toBe('Out of balance');
   });
 
   it('shows a retry in the section that failed, and only there', async () => {
@@ -85,14 +89,15 @@ describe('DashboardPage', () => {
 
     const { fixture, element } = await open();
 
-    expect(element.querySelectorAll('[data-testid="panel-error"]')).toHaveLength(1);
+    // The movements and the asset breakdown are both drawn from the report.
+    expect(element.querySelectorAll('[data-testid="panel-error"]')).toHaveLength(2);
     expect(element.querySelector('[data-testid="entry-row"]')).not.toBeNull();
 
     (element.querySelector('[data-testid="panel-error"] button') as HTMLButtonElement).click();
     await fixture.whenStable();
 
     expect(element.querySelector('[data-testid="panel-error"]')).toBeNull();
-    expect(element.querySelectorAll('[data-testid="trial-balance-row"]')).toHaveLength(2);
+    expect(element.querySelectorAll('[data-testid="movement"]')).toHaveLength(2);
   });
 
   it('is entirely in French when the language is French', async () => {
@@ -101,7 +106,7 @@ describe('DashboardPage', () => {
     TestBed.inject(LanguageService).set('fr');
     await fixture.whenStable();
 
-    expect(text(element, 'h1')).toBe('Bon retour, Ada Admin');
+    expect(text(element, 'h1')).toBe('Tableau de bord');
     expect(text(element, '[data-testid="entry-status"]')).toBe('Comptabilisée');
   });
 });

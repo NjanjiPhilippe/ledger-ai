@@ -1,7 +1,12 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
-import { PagedAccounts, PagedJournalEntries, TrialBalance } from '../../../core/api/api-types';
+import { map, Observable } from 'rxjs';
+import {
+  JournalEntryStatus,
+  PagedAccounts,
+  PagedJournalEntries,
+  TrialBalance,
+} from '../../../core/api/api-types';
 import { AppConfigService } from '../../../core/config/app-config';
 
 /** The only place of the dashboard feature that knows about HTTP. */
@@ -22,6 +27,15 @@ export class DashboardApi {
     return this.http.get<PagedJournalEntries>(this.url('/journal-entries'), {
       params: new HttpParams().set('page', 0).set('size', size),
     });
+  }
+
+  /** How many entries have this status: one row is asked for, the total is what matters. */
+  countEntries(status: JournalEntryStatus): Observable<number> {
+    return this.http
+      .get<PagedJournalEntries>(this.url('/journal-entries'), {
+        params: new HttpParams().set('page', 0).set('size', 1).set('status', status),
+      })
+      .pipe(map((page) => page.totalElements));
   }
 
   accounts(size: number): Observable<PagedAccounts> {

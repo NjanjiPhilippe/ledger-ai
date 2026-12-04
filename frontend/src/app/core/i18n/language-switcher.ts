@@ -18,7 +18,7 @@ import { LANGUAGES, Language, LanguageService } from './language.service';
           class="px-3 py-1.5 uppercase"
           [class]="
             languageService.current() === language
-              ? 'bg-ink text-white'
+              ? 'bg-azure text-white'
               : 'bg-white text-graphite hover:bg-fog'
           "
           [attr.aria-pressed]="languageService.current() === language"

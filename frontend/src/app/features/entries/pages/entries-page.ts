@@ -1,16 +1,36 @@
-import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { finalize } from 'rxjs';
+import { JournalEntry } from '../../../core/api/api-types';
+import { ToastService } from '../../../core/toast/toast.service';
+import { ConfirmDialog } from '../../../shared/ui/confirm-dialog';
 import { AuthService } from '../../../core/auth/auth.service';
 import { hasRole } from '../../../core/auth/roles';
 import { AppIcon } from '../../../shared/ui/icon';
+import { Pagination } from '../../../shared/ui/pagination';
 import { EntriesListStore } from '../state/entries-list.store';
 import { EntriesFilters } from '../ui/entries-filters';
 import { EntriesTable } from '../ui/entries-table';
 
 @Component({
   selector: 'app-entries-page',
-  imports: [RouterLink, TranslocoPipe, AppIcon, EntriesFilters, EntriesTable],
+  imports: [
+    ConfirmDialog,
+    Pagination,
+    RouterLink,
+    TranslocoPipe,
+    AppIcon,
+    EntriesFilters,
+    EntriesTable,
+  ],
   providers: [EntriesListStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -25,12 +45,8 @@ import { EntriesTable } from '../ui/entries-table';
           }
         </div>
         @if (canCreate()) {
-          <a
-            routerLink="/entries/new"
-            class="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-white shadow-card hover:bg-ink-soft"
-            data-testid="new-entry"
-          >
-            <app-icon name="plus" class="size-4 text-mint" />
+          <a routerLink="/entries/new" class="btn btn-primary" data-testid="new-entry">
+            <app-icon name="plus" class="size-4" />
             {{ 'nav.newEntry' | transloco }}
           </a>
         }
@@ -51,11 +67,7 @@ import { EntriesTable } from '../ui/entries-table';
             data-testid="error"
           >
             <p>{{ 'entries.loadFailed' | transloco }}</p>
-            <button
-              type="button"
-              class="mt-2 rounded-lg bg-ink px-3 py-1.5 text-sm font-medium text-white hover:bg-ink-soft"
-              (click)="store.load()"
-            >
+            <button type="button" class="btn btn-primary mt-2" (click)="store.load()">
               {{ 'common.retry' | transloco }}
             </button>
           </div>
@@ -74,31 +86,16 @@ import { EntriesTable } from '../ui/entries-table';
               [entries]="store.entries()"
               [accountNames]="store.accountNames()"
               [unknownAccount]="'common.unknownAccount' | transloco"
+              [canPost]="canCreate()"
+              [canReverse]="canReverse()"
+              (post)="asking.set({ action: 'post', entry: $event })"
+              (reverse)="asking.set({ action: 'reverse', entry: $event })"
             />
-            <nav class="flex items-center justify-between text-sm" aria-label="pagination">
-              <button
-                type="button"
-                class="rounded-full border border-silver bg-white px-4 py-2 font-medium hover:bg-fog disabled:opacity-50"
-                [disabled]="!store.hasPrevious()"
-                (click)="store.previous()"
-              >
-                {{ 'common.previous' | transloco }}
-              </button>
-              <span data-testid="page-of">
-                {{
-                  'common.pageOf'
-                    | transloco: { page: store.pageIndex() + 1, total: store.totalPages() }
-                }}
-              </span>
-              <button
-                type="button"
-                class="rounded-full border border-silver bg-white px-4 py-2 font-medium hover:bg-fog disabled:opacity-50"
-                [disabled]="!store.hasNext()"
-                (click)="store.next()"
-              >
-                {{ 'common.next' | transloco }}
-              </button>
-            </nav>
+            <app-pagination
+              [page]="store.pageIndex()"
+              [total]="store.totalPages()"
+              (pageChange)="store.load($event)"
+            />
           }
         }
         @default {
@@ -108,6 +105,30 @@ import { EntriesTable } from '../ui/entries-table';
         }
       }
     </div>
+
+    @if (asking(); as question) {
+      <app-confirm-dialog
+        [title]="
+          (question.action === 'post'
+            ? 'entries.confirmPost.title'
+            : 'entries.confirmReverse.title'
+          ) | transloco
+        "
+        [message]="
+          (question.action === 'post'
+            ? 'entries.confirmPost.message'
+            : 'entries.confirmReverse.message'
+          ) | transloco
+        "
+        [confirmLabel]="
+          (question.action === 'post' ? 'entries.post' : 'entries.reverse') | transloco
+        "
+        [danger]="question.action === 'reverse'"
+        [busy]="busy()"
+        (confirmed)="confirm(question.action, question.entry)"
+        (dismissed)="asking.set(null)"
+      />
+    }
   `,
 })
 export class EntriesPage implements OnInit {
@@ -115,6 +136,35 @@ export class EntriesPage implements OnInit {
   private readonly auth = inject(AuthService);
 
   protected readonly canCreate = computed(() => hasRole(this.auth.appRoles(), 'accountant'));
+
+  protected readonly canReverse = computed(() => hasRole(this.auth.appRoles(), 'admin'));
+  protected readonly asking = signal<{ action: 'post' | 'reverse'; entry: JournalEntry } | null>(
+    null,
+  );
+  protected readonly busy = signal(false);
+
+  private readonly toasts = inject(ToastService);
+  private readonly transloco = inject(TranslocoService);
+
+  protected confirm(action: 'post' | 'reverse', entry: JournalEntry): void {
+    this.busy.set(true);
+    const call = action === 'post' ? this.store.post(entry.id) : this.store.reverse(entry.id);
+    call
+      .pipe(
+        finalize(() => {
+          this.busy.set(false);
+          this.asking.set(null);
+        }),
+      )
+      .subscribe({
+        next: () => {
+          const key = action === 'post' ? 'entries.postedToast' : 'entries.reversedToast';
+          this.toasts.success(this.transloco.translate(key, { description: entry.description }));
+        },
+        // Toasted by the interceptor.
+        error: () => undefined,
+      });
+  }
 
   ngOnInit(): void {
     this.store.loadAccountNames();

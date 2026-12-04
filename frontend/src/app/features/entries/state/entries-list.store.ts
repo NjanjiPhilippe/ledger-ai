@@ -1,5 +1,11 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { AccountResponse, EntryFilters, PagedJournalEntries } from '../../../core/api/api-types';
+import { Observable, tap } from 'rxjs';
+import {
+  AccountResponse,
+  EntryFilters,
+  JournalEntry,
+  PagedJournalEntries,
+} from '../../../core/api/api-types';
 import { EntriesApi } from '../data-access/entries.api';
 
 export type ListStatus = 'idle' | 'loading' | 'loaded' | 'error';
@@ -55,6 +61,15 @@ export class EntriesListStore {
       next: (page) => this.accountList.set(page.content),
       error: () => undefined,
     });
+  }
+
+  /** Both reload the page afterwards: the list shows the server's truth. */
+  post(id: string): Observable<JournalEntry> {
+    return this.api.post(id).pipe(tap(() => this.load()));
+  }
+
+  reverse(id: string): Observable<JournalEntry> {
+    return this.api.reverse(id).pipe(tap(() => this.load()));
   }
 
   filter(changes: Partial<EntryFilters>): void {

@@ -11,11 +11,16 @@
     "newEntry": "Nouvelle écriture",
     "entries": "Écritures",
     "balance": "Balance",
-    "advisor": "Conseiller IA"
+    "advisor": "Conseiller IA",
+    "users": "Utilisateurs"
   },
   "auth": {
     "signedInAs": "Connecté en tant que {{name}}",
-    "logout": "Se déconnecter"
+    "logout": "Se déconnecter",
+    "confirmLogout": {
+      "title": "Se déconnecter ?",
+      "message": "Vous devrez vous reconnecter pour accéder à votre grand livre."
+    }
   },
   "roles": {
     "viewer": "Lecteur",
@@ -73,9 +78,11 @@
     "retry": "Réessayer",
     "previous": "Précédent",
     "next": "Suivant",
-    "pageOf": "Page {{page}} sur {{total}}",
     "unknownAccount": "Compte inconnu",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "pagination": "Pagination",
+    "actions": "Actions pour {{name}}"
   },
   "accounts": {
     "title": "Comptes",
@@ -95,8 +102,6 @@
     },
     "new": "Nouveau compte",
     "noMatch": "Aucun compte ne correspond à ces filtres.",
-    "edit": "Modifier {{name}}",
-    "editShort": "Modifier",
     "created": "Compte « {{name}} » créé",
     "updated": "Compte « {{name}} » mis à jour",
     "filters": {
@@ -119,7 +124,13 @@
       "activeHint": "Un compte inactif n'accepte plus de nouvelles écritures.",
       "save": "Enregistrer",
       "cancel": "Annuler"
-    }
+    },
+    "deactivate": "Désactiver",
+    "activate": "Réactiver",
+    "confirmDeactivate": {
+      "title": "Désactiver ce compte ?"
+    },
+    "edit": "Modifier"
   },
   "accountType": {
     "ASSET": "Actif",
@@ -139,27 +150,21 @@
     "back": "Retour à l'accueil"
   },
   "dashboard": {
-    "welcome": "Bon retour, {{name}}",
-    "subtitle": "Voici où en est votre grand livre aujourd'hui.",
-    "roles": "Vos rôles",
     "noRoles": "Aucun rôle attribué",
     "kpi": {
       "label": "Chiffres clés",
-      "accounts": "Comptes",
-      "accountsHint": "{{active}} actifs sur {{total}}",
       "debits": "Total des débits",
-      "debitsHint": "Tout ce qui est enregistré au débit",
       "credits": "Total des crédits",
-      "creditsHint": "Tout ce qui est enregistré au crédit",
-      "ledger": "Grand livre",
       "balanced": "Équilibré",
       "balancedHint": "Les débits égalent les crédits",
       "unbalanced": "Déséquilibré",
-      "unbalancedHint": "Les débits et les crédits diffèrent"
+      "unbalancedHint": "Les débits et les crédits diffèrent",
+      "assets": "Total de l'actif",
+      "net": "Résultat net",
+      "netHint": "Produits moins charges",
+      "gapHint": "Écart : {{gap}}"
     },
     "trialBalance": {
-      "title": "Balance des comptes",
-      "empty": "Aucun compte n'a encore de mouvement.",
       "total": "Total",
       "columns": {
         "account": "Compte",
@@ -175,6 +180,15 @@
       "title": "Écritures récentes",
       "empty": "Aucune écriture n'a encore été enregistrée.",
       "viewAll": "Tout voir"
+    },
+    "title": "Tableau de bord",
+    "charts": {
+      "movements": "Débits et crédits par compte",
+      "statuses": "Écritures par statut",
+      "assets": "Répartition de l'actif",
+      "entries": "écritures",
+      "accounts": "comptes",
+      "empty": "Rien à représenter pour le moment."
     }
   },
   "entryStatus": {
@@ -257,7 +271,8 @@
       "message": "Une nouvelle écriture aux débits et crédits inversés est comptabilisée, et celle-ci est marquée comme extournée. Cette action est irréversible."
     },
     "postedToast": "Écriture « {{description}} » comptabilisée",
-    "reversedToast": "Écriture « {{description}} » extournée"
+    "reversedToast": "Écriture « {{description}} » extournée",
+    "view": "Voir le détail"
   },
   "balance": {
     "title": "Balance des comptes",
@@ -287,7 +302,9 @@
         "label": "Résultat net",
         "hint": "Produits moins charges sur la période."
       }
-    }
+    },
+    "debitShare": "Répartition des débits",
+    "creditShare": "Répartition des crédits"
   },
   "advisor": {
     "badge": "Conseiller IA",
@@ -322,6 +339,22 @@
       "COMPLIANCE": "Conformité",
       "GROWTH": "Croissance",
       "GENERAL": "Général"
+    }
+  },
+  "user": {
+    "menu": "Menu du compte",
+    "profile": "Modifier le profil",
+    "password": "Changer le mot de passe"
+  },
+  "users": {
+    "title": "Utilisateurs",
+    "new": "Nouvel utilisateur",
+    "unavailable": "La gestion des utilisateurs n'est pas encore disponible : le serveur ne la propose pas pour le moment.",
+    "rolesTitle": "Ce que chaque rôle peut faire",
+    "can": {
+      "viewer": "Consulte les comptes, les écritures, la balance et le conseiller.",
+      "accountant": "En plus : crée des comptes, saisit et comptabilise.",
+      "admin": "En plus : modifie les comptes, extourne et gère les utilisateurs."
     }
   }
 }

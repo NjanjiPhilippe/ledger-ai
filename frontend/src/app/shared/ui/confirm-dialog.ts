@@ -8,18 +8,19 @@ import {
   viewChild,
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { AppIcon } from './icon';
 
 /** A yes/no question over the page. The caller decides what yes does: this only asks. */
 @Component({
   selector: 'app-confirm-dialog',
-  imports: [TranslocoPipe],
+  imports: [TranslocoPipe, AppIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown.escape)': 'dismissed.emit()' },
   template: `
     <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
       <button
         type="button"
-        class="absolute inset-0 bg-ink/40"
+        class="absolute inset-0 bg-navy/55"
         tabindex="-1"
         [attr.aria-label]="'common.cancel' | transloco"
         (click)="dismissed.emit()"
@@ -32,13 +33,22 @@ import { TranslocoPipe } from '@jsverse/transloco';
         aria-describedby="confirm-message"
         data-testid="confirm-dialog"
       >
-        <h2 id="confirm-title" class="text-lg font-bold tracking-tight">{{ title() }}</h2>
+        <button
+          type="button"
+          class="absolute top-3.5 right-3.5 flex size-10 items-center justify-center rounded-lg bg-fog text-graphite hover:text-ink"
+          [attr.aria-label]="'common.close' | transloco"
+          (click)="dismissed.emit()"
+          data-testid="dialog-close"
+        >
+          <app-icon name="close" class="size-4" />
+        </button>
+        <h2 id="confirm-title" class="pr-12 text-lg font-bold tracking-tight">{{ title() }}</h2>
         <p id="confirm-message" class="text-graphite">{{ message() }}</p>
         <div class="flex justify-end gap-2 pt-1">
           <button
             #cancelButton
             type="button"
-            class="rounded-full border border-silver bg-white px-4 py-2 text-sm font-medium hover:bg-fog"
+            class="btn btn-neutral"
             (click)="dismissed.emit()"
             data-testid="confirm-cancel"
           >
@@ -47,7 +57,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
           <button
             type="button"
             class="rounded-full px-4 py-2 text-sm font-medium text-white shadow-card disabled:opacity-60"
-            [class]="danger() ? 'bg-negative hover:opacity-90' : 'bg-ink hover:bg-ink-soft'"
+            [class]="danger() ? 'bg-negative hover:opacity-90' : 'bg-accent hover:bg-accent-deep'"
             [disabled]="busy()"
             (click)="confirmed.emit()"
             data-testid="confirm-ok"

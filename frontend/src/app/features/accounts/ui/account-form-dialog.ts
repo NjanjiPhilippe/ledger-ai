@@ -40,7 +40,7 @@ export const ACCOUNT_TYPES: readonly AccountType[] = [
     <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
       <button
         type="button"
-        class="absolute inset-0 bg-ink/40"
+        class="absolute inset-0 bg-navy/55"
         tabindex="-1"
         [attr.aria-label]="'accounts.form.cancel' | transloco"
         (click)="closed.emit()"
@@ -54,7 +54,16 @@ export const ACCOUNT_TYPES: readonly AccountType[] = [
         (ngSubmit)="submit()"
         data-testid="account-form"
       >
-        <header class="flex items-center gap-3">
+        <button
+          type="button"
+          class="absolute top-3.5 right-3.5 flex size-10 items-center justify-center rounded-lg bg-fog text-graphite hover:text-ink"
+          [attr.aria-label]="'common.close' | transloco"
+          (click)="closed.emit()"
+          data-testid="dialog-close"
+        >
+          <app-icon name="close" class="size-4" />
+        </button>
+        <header class="flex items-center gap-3 pr-12">
           <span class="flex size-9 items-center justify-center rounded-xl bg-fog">
             <app-icon [name]="editing() ? 'landmark' : 'wallet'" class="size-[18px]" />
           </span>
@@ -74,7 +83,7 @@ export const ACCOUNT_TYPES: readonly AccountType[] = [
             formControlName="name"
             maxlength="120"
             autocomplete="off"
-            class="w-full rounded-lg border border-silver bg-white px-3.5 py-2.5 focus:border-mint focus:outline-none focus:ring-2 focus:ring-mint"
+            class="w-full rounded-lg border border-silver bg-white px-3.5 py-2.5 focus:border-sky focus:outline-none focus:ring-2 focus:ring-sky"
             [attr.aria-invalid]="showNameError()"
             aria-describedby="account-name-error"
           />
@@ -94,7 +103,7 @@ export const ACCOUNT_TYPES: readonly AccountType[] = [
               <select
                 id="account-type"
                 formControlName="type"
-                class="w-full rounded-lg border border-silver bg-white px-3 py-2.5 focus:border-mint focus:outline-none focus:ring-2 focus:ring-mint"
+                class="w-full rounded-lg border border-silver bg-white px-3 py-2.5 focus:border-sky focus:outline-none focus:ring-2 focus:ring-sky"
               >
                 @for (type of types; track type) {
                   <option [value]="type">{{ 'accountType.' + type | transloco }}</option>
@@ -111,7 +120,7 @@ export const ACCOUNT_TYPES: readonly AccountType[] = [
                 formControlName="currencyCode"
                 maxlength="3"
                 autocomplete="off"
-                class="w-full rounded-lg border border-silver bg-white px-3.5 py-2.5 uppercase tabular-nums focus:border-mint focus:outline-none focus:ring-2 focus:ring-mint"
+                class="w-full rounded-lg border border-silver bg-white px-3.5 py-2.5 uppercase tabular-nums focus:border-sky focus:outline-none focus:ring-2 focus:ring-sky"
                 [attr.aria-invalid]="showCurrencyError()"
                 aria-describedby="account-currency-error"
               />
@@ -128,7 +137,7 @@ export const ACCOUNT_TYPES: readonly AccountType[] = [
           }
         } @else {
           <label class="flex items-center gap-3 rounded-xl bg-fog p-3">
-            <input type="checkbox" formControlName="active" class="size-4 accent-ink" />
+            <input type="checkbox" formControlName="active" class="size-4 accent-azure" />
             <span>
               <span class="block text-sm font-medium">{{
                 'accounts.form.active' | transloco
@@ -141,19 +150,10 @@ export const ACCOUNT_TYPES: readonly AccountType[] = [
         }
 
         <footer class="flex justify-end gap-2 pt-1">
-          <button
-            type="button"
-            class="rounded-lg border border-silver bg-white px-4 py-2 text-sm font-medium hover:bg-fog"
-            (click)="closed.emit()"
-          >
+          <button type="button" class="btn btn-neutral" (click)="closed.emit()">
             {{ 'accounts.form.cancel' | transloco }}
           </button>
-          <button
-            type="submit"
-            class="rounded-lg bg-ink px-4 py-2 text-sm font-medium text-white shadow-card hover:bg-ink-soft disabled:opacity-60"
-            [disabled]="saving()"
-            data-testid="save"
-          >
+          <button type="submit" class="btn btn-primary" [disabled]="saving()" data-testid="save">
             {{ 'accounts.form.save' | transloco }}
           </button>
         </footer>

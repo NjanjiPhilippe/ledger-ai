@@ -47,6 +47,11 @@ export const routes: Routes = [
           import('./features/advisor/pages/advisor-page').then((m) => m.AdvisorPage),
       },
       {
+        path: 'users',
+        canActivate: [roleGuard('admin')],
+        loadComponent: () => import('./features/users/pages/users-page').then((m) => m.UsersPage),
+      },
+      {
         path: 'forbidden',
         loadComponent: () => import('./core/pages/forbidden-page').then((m) => m.ForbiddenPage),
       },

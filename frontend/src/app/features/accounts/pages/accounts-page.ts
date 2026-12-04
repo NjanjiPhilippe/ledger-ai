@@ -16,7 +16,9 @@ import {
 import { AuthService } from '../../../core/auth/auth.service';
 import { hasRole } from '../../../core/auth/roles';
 import { ToastService } from '../../../core/toast/toast.service';
+import { ConfirmDialog } from '../../../shared/ui/confirm-dialog';
 import { AppIcon } from '../../../shared/ui/icon';
+import { Pagination } from '../../../shared/ui/pagination';
 import { AccountsStore } from '../state/accounts.store';
 import { AccountFormDialog } from '../ui/account-form-dialog';
 import { AccountsFilters } from '../ui/accounts-filters';
@@ -24,7 +26,15 @@ import { AccountsTable } from '../ui/accounts-table';
 
 @Component({
   selector: 'app-accounts-page',
-  imports: [AccountsTable, AccountsFilters, AccountFormDialog, AppIcon, TranslocoPipe],
+  imports: [
+    ConfirmDialog,
+    Pagination,
+    AccountsTable,
+    AccountsFilters,
+    AccountFormDialog,
+    AppIcon,
+    TranslocoPipe,
+  ],
   providers: [AccountsStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -41,11 +51,11 @@ import { AccountsTable } from '../ui/accounts-table';
         @if (canCreate()) {
           <button
             type="button"
-            class="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-white shadow-card hover:bg-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint"
+            class="btn btn-primary"
             (click)="openCreate()"
             data-testid="new-account"
           >
-            <app-icon name="plus" class="size-4 text-mint" />
+            <app-icon name="plus" class="size-4" />
             {{ 'accounts.new' | transloco }}
           </button>
         }
@@ -66,11 +76,7 @@ import { AccountsTable } from '../ui/accounts-table';
             data-testid="error"
           >
             <p>{{ 'accounts.loadFailed' | transloco }}</p>
-            <button
-              type="button"
-              class="mt-2 rounded-lg bg-ink px-3 py-1.5 text-sm font-medium text-white hover:bg-ink-soft"
-              (click)="store.load()"
-            >
+            <button type="button" class="btn btn-primary mt-2" (click)="store.load()">
               {{ 'common.retry' | transloco }}
             </button>
           </div>
@@ -91,31 +97,13 @@ import { AccountsTable } from '../ui/accounts-table';
               [accounts]="store.accounts()"
               [canEdit]="canEdit()"
               (edit)="openEdit($event)"
+              (toggleActive)="toggle($event)"
             />
-            <nav class="flex items-center justify-between text-sm" aria-label="pagination">
-              <button
-                type="button"
-                class="rounded-full border border-silver bg-white px-4 py-2 font-medium hover:bg-fog disabled:opacity-50"
-                [disabled]="!store.hasPrevious()"
-                (click)="store.previous()"
-              >
-                {{ 'common.previous' | transloco }}
-              </button>
-              <span data-testid="page-of">
-                {{
-                  'common.pageOf'
-                    | transloco: { page: store.pageIndex() + 1, total: store.totalPages() }
-                }}
-              </span>
-              <button
-                type="button"
-                class="rounded-full border border-silver bg-white px-4 py-2 font-medium hover:bg-fog disabled:opacity-50"
-                [disabled]="!store.hasNext()"
-                (click)="store.next()"
-              >
-                {{ 'common.next' | transloco }}
-              </button>
-            </nav>
+            <app-pagination
+              [page]="store.pageIndex()"
+              [total]="store.totalPages()"
+              (pageChange)="store.load($event)"
+            />
           }
         }
         @default {
@@ -125,6 +113,18 @@ import { AccountsTable } from '../ui/accounts-table';
         }
       }
     </div>
+
+    @if (deactivating(); as account) {
+      <app-confirm-dialog
+        [title]="'accounts.confirmDeactivate.title' | transloco"
+        [message]="'accounts.form.activeHint' | transloco"
+        [confirmLabel]="'accounts.deactivate' | transloco"
+        [danger]="true"
+        [busy]="saving()"
+        (confirmed)="setActive(account, false)"
+        (dismissed)="deactivating.set(null)"
+      />
+    }
 
     @if (dialogOpen()) {
       <app-account-form-dialog
@@ -147,6 +147,7 @@ export class AccountsPage implements OnInit {
   protected readonly dialogOpen = signal(false);
   protected readonly editing = signal<AccountResponse | null>(null);
   protected readonly saving = signal(false);
+  protected readonly deactivating = signal<AccountResponse | null>(null);
 
   // Same rules as the backend: an accountant creates accounts, only an administrator changes one.
   protected readonly canCreate = computed(() => hasRole(this.auth.appRoles(), 'accountant'));
@@ -157,6 +158,19 @@ export class AccountsPage implements OnInit {
 
   ngOnInit(): void {
     this.store.load(0);
+  }
+
+  /** Deactivating stops new entries, so it is confirmed first; reactivating is harmless. */
+  protected toggle(account: AccountResponse): void {
+    if (account.active) {
+      this.deactivating.set(account);
+    } else {
+      this.setActive(account, true);
+    }
+  }
+
+  protected setActive(account: AccountResponse, active: boolean): void {
+    this.update(account.id, { name: account.name, active });
   }
 
   protected openCreate(): void {
@@ -197,6 +211,7 @@ export class AccountsPage implements OnInit {
         next: (account) => {
           this.toasts.success(this.transloco.translate('accounts.updated', { name: account.name }));
           this.closeDialog();
+          this.deactivating.set(null);
         },
         error: () => undefined,
       });

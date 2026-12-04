@@ -27,14 +27,14 @@ import { RecommendationCard } from '../ui/recommendation-card';
         <div class="flex flex-col items-start gap-2 sm:items-end">
           <button
             type="button"
-            class="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-medium text-white shadow-card hover:bg-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint disabled:opacity-70"
+            class="btn btn-primary"
             [disabled]="store.status() === 'analyzing'"
             (click)="store.analyze()"
             data-testid="analyze"
           >
             <app-icon
               [name]="store.status() === 'analyzing' ? 'refresh' : 'sparkles'"
-              class="size-4 text-mint"
+              class="size-4"
               [class.animate-spin]="store.status() === 'analyzing'"
             />
             {{
@@ -104,7 +104,7 @@ import { RecommendationCard } from '../ui/recommendation-card';
                     class="rounded-full px-4 py-2 text-sm font-semibold"
                     [class]="
                       store.category() === 'ALL'
-                        ? 'bg-ink text-white shadow-card'
+                        ? 'bg-azure text-white shadow-card'
                         : 'border border-silver bg-white text-graphite hover:text-ink'
                     "
                     [attr.aria-pressed]="store.category() === 'ALL'"
@@ -119,7 +119,7 @@ import { RecommendationCard } from '../ui/recommendation-card';
                       class="rounded-full px-4 py-2 text-sm font-semibold"
                       [class]="
                         store.category() === entry.category
-                          ? 'bg-ink text-white shadow-card'
+                          ? 'bg-azure text-white shadow-card'
                           : 'border border-silver bg-white text-graphite hover:text-ink'
                       "
                       [attr.aria-pressed]="store.category() === entry.category"

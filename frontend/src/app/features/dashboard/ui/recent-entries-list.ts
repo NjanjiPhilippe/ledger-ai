@@ -36,7 +36,7 @@ interface EntryRow {
           <li data-testid="entry-row">
             <a
               [routerLink]="['/entries', row.id]"
-              class="-mx-2 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl px-2 py-3 hover:bg-fog focus-visible:outline-2 focus-visible:outline-mint"
+              class="-mx-2 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl px-2 py-3 hover:bg-fog focus-visible:outline-2 focus-visible:outline-sky"
             >
               <span
                 class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-fog text-graphite"
