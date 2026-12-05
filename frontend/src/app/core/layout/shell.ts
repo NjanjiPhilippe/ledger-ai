@@ -106,7 +106,7 @@ interface NavItem {
             @if (canRecord()) {
               <a
                 routerLink="/entries/new"
-                class="btn btn-primary w-full"
+                class="btn btn-soft w-full"
                 (click)="menuOpen.set(false)"
                 data-testid="sidebar-new-entry"
               >

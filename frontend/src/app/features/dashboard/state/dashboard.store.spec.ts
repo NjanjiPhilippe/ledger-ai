@@ -9,7 +9,7 @@ describe('DashboardStore', () => {
     trialBalance: vi.fn(),
     recentEntries: vi.fn(),
     accounts: vi.fn(),
-    countEntries: vi.fn(),
+    draftEntries: vi.fn(),
   };
 
   function create(): DashboardStore {
@@ -23,7 +23,7 @@ describe('DashboardStore', () => {
     api.trialBalance.mockReset().mockReturnValue(of(TRIAL_BALANCE));
     api.recentEntries.mockReset().mockReturnValue(of(ENTRIES));
     api.accounts.mockReset().mockReturnValue(of(ACCOUNTS));
-    api.countEntries.mockReset().mockReturnValue(of(2));
+    api.draftEntries.mockReset().mockReturnValue(of(ENTRIES));
   });
 
   it('starts every section as loading', () => {
@@ -44,23 +44,13 @@ describe('DashboardStore', () => {
     expect(api.accounts).toHaveBeenCalledWith(100);
   });
 
-  it('counts the entries of each status and derives the headline figures', () => {
+  it('loads the drafts and derives the headline figures', () => {
     const store = create();
     store.load();
 
-    expect(store.statusCounts().data).toEqual({ DRAFT: 2, POSTED: 2, REVERSED: 2 });
+    expect(api.draftEntries).toHaveBeenCalledWith(5);
+    expect(store.drafts().data).toBe(ENTRIES);
     expect(store.figures()?.gap).toMatch(/^0(\.0+)?$/);
-  });
-
-  it('counts accounts: all, active, and by type', () => {
-    const store = create();
-    store.load();
-
-    expect(store.totalAccounts()).toBe(3);
-    expect(store.activeAccounts()).toBe(2);
-    expect(store.accountsByType().get('ASSET')).toBe(1);
-    expect(store.accountsByType().get('EXPENSE')).toBe(1);
-    expect(store.accountsByType().get('EQUITY')).toBeUndefined();
   });
 
   it('maps account ids to names, from the accounts and from the trial balance', () => {

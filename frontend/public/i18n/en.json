@@ -154,15 +154,14 @@
     "kpi": {
       "label": "Key figures",
       "debits": "Total debits",
-      "credits": "Total credits",
       "balanced": "Balanced",
-      "balancedHint": "Debits equal credits",
       "unbalanced": "Out of balance",
-      "unbalancedHint": "Debits and credits differ",
       "assets": "Total assets",
       "net": "Net result",
       "netHint": "Revenue minus expenses",
-      "gapHint": "Difference: {{gap}}"
+      "gapHint": "Difference: {{gap}}",
+      "drafts": "Drafts",
+      "draftsHint": "To review"
     },
     "trialBalance": {
       "total": "Total",
@@ -173,22 +172,22 @@
         "balance": "Balance"
       }
     },
-    "types": {
-      "title": "Accounts by type"
-    },
     "entries": {
       "title": "Recent journal entries",
       "empty": "No journal entry has been recorded yet.",
       "viewAll": "View all"
     },
     "title": "Dashboard",
-    "charts": {
-      "movements": "Debits and credits by account",
-      "statuses": "Entries by status",
-      "assets": "Asset breakdown",
-      "entries": "entries",
-      "accounts": "accounts",
-      "empty": "Nothing to chart yet."
+    "drafts": {
+      "title": "To do",
+      "review": "Review",
+      "empty": "No draft to review."
+    },
+    "sources": {
+      "debit": "Sources of debits",
+      "credit": "Sources of credits",
+      "others": "Others",
+      "empty": "Nothing to show yet."
     }
   },
   "entryStatus": {

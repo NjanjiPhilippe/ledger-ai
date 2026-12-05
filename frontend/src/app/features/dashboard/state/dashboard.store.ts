@@ -1,8 +1,7 @@
 import { computed, inject, Injectable, signal, WritableSignal } from '@angular/core';
-import { forkJoin, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 import {
   AccountType,
-  JournalEntryStatus,
   PagedAccounts,
   PagedJournalEntries,
   TrialBalance,
@@ -29,7 +28,7 @@ const RECENT_ENTRIES = 5;
 const ACCOUNTS_SHOWN = 100;
 
 /**
- * The three sections of the dashboard load independently: one that fails (an unavailable report, a role that
+ * The sections of the dashboard load independently: one that fails (an unavailable report, a role that
  * cannot see it) shows its own retry and does not take the others down. Errors are already toasted by the interceptor.
  */
 @Injectable()
@@ -48,18 +47,7 @@ export class DashboardStore {
     return names;
   });
 
-  readonly activeAccounts = computed(
-    () => this.accounts().data?.content.filter((a) => a.active).length ?? 0,
-  );
-  readonly totalAccounts = computed(() => this.accounts().data?.totalElements ?? 0);
-
-  readonly accountsByType = computed(() => {
-    const counts = new Map<AccountType, number>();
-    this.accounts().data?.content.forEach((a) => counts.set(a.type, (counts.get(a.type) ?? 0) + 1));
-    return counts;
-  });
-
-  readonly statusCounts = signal<Loadable<Record<JournalEntryStatus, number>>>(LOADING);
+  readonly drafts = signal<Loadable<PagedJournalEntries>>(LOADING);
 
   /** The headline figures, computed exactly from the trial balance (balances are on each type's normal side). */
   readonly figures = computed(() => {
@@ -77,19 +65,12 @@ export class DashboardStore {
     };
   });
 
-  loadStatusCounts(): void {
-    this.fetch(
-      forkJoin({
-        DRAFT: this.api.countEntries('DRAFT'),
-        POSTED: this.api.countEntries('POSTED'),
-        REVERSED: this.api.countEntries('REVERSED'),
-      }),
-      this.statusCounts,
-    );
+  loadDrafts(): void {
+    this.fetch(this.api.draftEntries(RECENT_ENTRIES), this.drafts);
   }
 
   load(): void {
-    this.loadStatusCounts();
+    this.loadDrafts();
     this.loadTrialBalance();
     this.loadEntries();
     this.loadAccounts();
