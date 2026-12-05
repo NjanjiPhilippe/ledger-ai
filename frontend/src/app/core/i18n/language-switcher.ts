@@ -15,7 +15,7 @@ import { LANGUAGES, Language, LanguageService } from './language.service';
       @for (language of languages; track language) {
         <button
           type="button"
-          class="px-3 py-1.5 uppercase"
+          class="min-h-11 px-3 uppercase"
           [class]="
             languageService.current() === language
               ? 'bg-azure text-white'

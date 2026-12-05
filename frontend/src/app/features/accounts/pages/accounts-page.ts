@@ -76,7 +76,7 @@ import { AccountsTable } from '../ui/accounts-table';
             data-testid="error"
           >
             <p>{{ 'accounts.loadFailed' | transloco }}</p>
-            <button type="button" class="btn btn-primary mt-2" (click)="store.load()">
+            <button type="button" class="btn btn-soft mt-2" (click)="store.load()">
               {{ 'common.retry' | transloco }}
             </button>
           </div>

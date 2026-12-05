@@ -38,7 +38,10 @@ type Action = 'post' | 'reverse';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-6">
-      <nav class="flex items-center gap-2 text-sm text-graphite" aria-label="breadcrumb">
+      <nav
+        class="flex items-center gap-2 text-sm text-graphite"
+        [attr.aria-label]="'entries.breadcrumb' | transloco"
+      >
         <a routerLink="/entries" class="hover:text-ink hover:underline">{{
           'entries.title' | transloco
         }}</a>
@@ -66,7 +69,7 @@ type Action = 'post' | 'reverse';
             data-testid="error"
           >
             <p>{{ 'entries.detailFailed' | transloco }}</p>
-            <button type="button" class="btn btn-primary mt-2" (click)="reload()">
+            <button type="button" class="btn btn-soft mt-2" (click)="reload()">
               {{ 'common.retry' | transloco }}
             </button>
           </div>

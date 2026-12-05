@@ -84,7 +84,10 @@ interface NavItem {
               </button>
             </div>
 
-            <nav class="space-y-1.5 text-sm font-semibold" aria-label="main">
+            <nav
+              class="space-y-1.5 text-sm font-semibold"
+              [attr.aria-label]="'nav.main' | transloco"
+            >
               @for (item of visibleItems(); track item.path) {
                 <a
                   [routerLink]="item.path"
@@ -162,17 +165,17 @@ interface NavItem {
                     }
                   </p>
                 </div>
-                <a class="flex min-h-10 items-center px-4 hover:bg-fog" [href]="accountUrl">{{
+                <a class="flex min-h-11 items-center px-4 hover:bg-fog" [href]="accountUrl">{{
                   'user.profile' | transloco
                 }}</a>
                 <a
-                  class="flex min-h-10 items-center px-4 hover:bg-fog"
+                  class="flex min-h-11 items-center px-4 hover:bg-fog"
                   [href]="accountUrl + '/account-security/signing-in'"
                   >{{ 'user.password' | transloco }}</a
                 >
                 <button
                   type="button"
-                  class="min-h-10 w-full border-t border-mist px-4 text-left font-bold text-negative hover:bg-fog"
+                  class="min-h-11 w-full border-t border-mist px-4 text-left font-bold text-negative hover:bg-fog"
                   (click)="userOpen.set(false); leaving.set(true)"
                   data-testid="sign-out"
                 >

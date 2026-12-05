@@ -67,7 +67,7 @@ import { EntriesTable } from '../ui/entries-table';
             data-testid="error"
           >
             <p>{{ 'entries.loadFailed' | transloco }}</p>
-            <button type="button" class="btn btn-primary mt-2" (click)="store.load()">
+            <button type="button" class="btn btn-soft mt-2" (click)="store.load()">
               {{ 'common.retry' | transloco }}
             </button>
           </div>

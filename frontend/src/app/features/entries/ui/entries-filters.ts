@@ -18,7 +18,7 @@ const STATUSES: readonly JournalEntryStatus[] = ['DRAFT', 'POSTED', 'REVERSED'];
         </label>
         <select
           id="entries-status"
-          class="rounded-full border border-silver bg-white px-4 py-2.5 text-sm focus:border-sky focus:outline-none focus:ring-2 focus:ring-sky"
+          class="min-h-11 rounded-full border border-silver bg-white px-4 py-2.5 text-sm focus:border-sky focus:outline-none focus:ring-2 focus:ring-sky"
           (change)="statusChange($any($event.target).value)"
           data-testid="status-filter"
         >
@@ -39,7 +39,7 @@ const STATUSES: readonly JournalEntryStatus[] = ['DRAFT', 'POSTED', 'REVERSED'];
         <input
           id="entries-from"
           type="date"
-          class="rounded-full border border-silver bg-white px-4 py-2 text-sm focus:border-sky focus:outline-none focus:ring-2 focus:ring-sky"
+          class="min-h-11 rounded-full border border-silver bg-white px-4 py-2 text-sm focus:border-sky focus:outline-none focus:ring-2 focus:ring-sky"
           [value]="day(filters().createdFrom)"
           (change)="fromChange($any($event.target).value)"
           data-testid="from-filter"
@@ -52,7 +52,7 @@ const STATUSES: readonly JournalEntryStatus[] = ['DRAFT', 'POSTED', 'REVERSED'];
         <input
           id="entries-to"
           type="date"
-          class="rounded-full border border-silver bg-white px-4 py-2 text-sm focus:border-sky focus:outline-none focus:ring-2 focus:ring-sky"
+          class="min-h-11 rounded-full border border-silver bg-white px-4 py-2 text-sm focus:border-sky focus:outline-none focus:ring-2 focus:ring-sky"
           [value]="day(filters().createdTo)"
           (change)="toChange($any($event.target).value)"
           data-testid="to-filter"
@@ -61,7 +61,7 @@ const STATUSES: readonly JournalEntryStatus[] = ['DRAFT', 'POSTED', 'REVERSED'];
       @if (hasFilters()) {
         <button
           type="button"
-          class="rounded-full px-3 py-2 text-sm font-medium text-graphite hover:bg-white hover:text-ink"
+          class="min-h-11 rounded-full px-3 py-2 text-sm font-medium text-graphite hover:bg-white hover:text-ink"
           (click)="clear.emit()"
           data-testid="clear-filters"
         >

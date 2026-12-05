@@ -52,11 +52,12 @@ import { AccountResponse, AccountType } from '../../../core/api/api-types';
               <td class="px-4 py-2.5 tabular-nums">{{ account.currencyCode }}</td>
               <td class="px-4 py-2.5">
                 <span
-                  class="rounded-full px-2.5 py-0.5 text-xs font-medium"
+                  class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold"
                   [class]="
                     account.active ? 'bg-positive-soft text-positive' : 'bg-fog text-graphite'
                   "
                 >
+                  <app-icon [name]="account.active ? 'checkCircle' : 'close'" class="size-3.5" />
                   {{
                     (account.active ? 'accounts.status.active' : 'accounts.status.inactive')
                       | transloco

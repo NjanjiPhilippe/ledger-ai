@@ -271,7 +271,8 @@
     },
     "postedToast": "Écriture « {{description}} » comptabilisée",
     "reversedToast": "Écriture « {{description}} » extournée",
-    "view": "Voir le détail"
+    "view": "Voir le détail",
+    "breadcrumb": "Fil d’Ariane"
   },
   "balance": {
     "title": "Balance des comptes",
@@ -301,9 +302,7 @@
         "label": "Résultat net",
         "hint": "Produits moins charges sur la période."
       }
-    },
-    "debitShare": "Répartition des débits",
-    "creditShare": "Répartition des crédits"
+    }
   },
   "advisor": {
     "badge": "Conseiller IA",

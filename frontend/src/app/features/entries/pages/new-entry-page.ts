@@ -28,7 +28,7 @@ import { EntryTotals } from '../ui/entry-totals';
             data-testid="error"
           >
             <p>{{ 'entry.accountsFailed' | transloco }}</p>
-            <button type="button" class="btn btn-primary mt-2" (click)="store.load()">
+            <button type="button" class="btn btn-soft mt-2" (click)="store.load()">
               {{ 'common.retry' | transloco }}
             </button>
           </div>

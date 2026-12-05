@@ -7,7 +7,7 @@ import { MoneyPipe } from '../../../shared/money/money.pipe';
 import { AppIcon } from '../../../shared/ui/icon';
 import { Panel } from '../../../shared/ui/panel';
 import { DashboardStore } from '../state/dashboard.store';
-import { AccountSources } from '../ui/account-sources';
+import { AccountSources } from '../../../shared/ui/account-sources';
 import { DraftsList } from '../ui/drafts-list';
 import { KpiCard } from '../ui/kpi-card';
 import { RecentEntriesList } from '../ui/recent-entries-list';

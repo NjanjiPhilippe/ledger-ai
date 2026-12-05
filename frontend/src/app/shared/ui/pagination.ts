@@ -16,7 +16,7 @@ import { pageItems } from './page-items';
     >
       <button
         type="button"
-        class="flex size-10 items-center justify-center rounded-lg text-graphite hover:bg-white disabled:opacity-40"
+        class="flex size-11 items-center justify-center rounded-lg text-graphite hover:bg-white disabled:opacity-40"
         [disabled]="page() === 0"
         [attr.aria-label]="'common.previous' | transloco"
         (click)="pageChange.emit(page() - 1)"
@@ -30,7 +30,7 @@ import { pageItems } from './page-items';
         } @else {
           <button
             type="button"
-            class="h-10 min-w-10 rounded-lg px-2 text-sm font-bold"
+            class="h-11 min-w-11 rounded-lg px-2 text-sm font-bold"
             [class]="item === page() ? 'bg-azure text-white' : 'hover:bg-white'"
             [attr.aria-current]="item === page() ? 'page' : null"
             (click)="pageChange.emit(item)"
@@ -42,7 +42,7 @@ import { pageItems } from './page-items';
       }
       <button
         type="button"
-        class="flex size-10 items-center justify-center rounded-lg text-graphite hover:bg-white disabled:opacity-40"
+        class="flex size-11 items-center justify-center rounded-lg text-graphite hover:bg-white disabled:opacity-40"
         [disabled]="page() + 1 >= total()"
         [attr.aria-label]="'common.next' | transloco"
         (click)="pageChange.emit(page() + 1)"
