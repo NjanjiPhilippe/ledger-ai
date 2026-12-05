@@ -56,7 +56,7 @@ export const ACCOUNT_TYPES: readonly AccountType[] = [
       >
         <button
           type="button"
-          class="absolute top-3.5 right-3.5 flex size-10 items-center justify-center rounded-lg bg-fog text-graphite hover:text-ink"
+          class="absolute top-3.5 right-3.5 flex size-11 items-center justify-center rounded-lg bg-fog text-graphite hover:text-ink"
           [attr.aria-label]="'common.close' | transloco"
           (click)="closed.emit()"
           data-testid="dialog-close"

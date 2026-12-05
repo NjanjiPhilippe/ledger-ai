@@ -1,22 +1,25 @@
-import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { LanguageService } from '../../../core/i18n/language.service';
 import { ShortDatePipe } from '../../../shared/date/short-date.pipe';
-import { formatMoney } from '../../../shared/money/money';
 import { MoneyPipe } from '../../../shared/money/money.pipe';
-import { Donut, Slice } from '../../../shared/ui/donut';
+import { AccountSources } from '../../../shared/ui/account-sources';
 import { AppIcon } from '../../../shared/ui/icon';
 import { BalanceStore } from '../state/balance.store';
 import { trialBalanceToCsv } from '../state/balance-csv';
 import { BalanceSummary } from '../ui/balance-summary';
 import { BalanceTable } from '../ui/balance-table';
 
-// Warm and cool alternate so that neighbouring slices stay distinct, also with colour-vision deficiencies.
-const COLORS = ['#d98e04', '#0e8f7e', '#7c4dcc', '#e8710a'];
-
 @Component({
   selector: 'app-balance-page',
-  imports: [TranslocoPipe, ShortDatePipe, MoneyPipe, AppIcon, BalanceTable, BalanceSummary, Donut],
+  imports: [
+    TranslocoPipe,
+    ShortDatePipe,
+    MoneyPipe,
+    AppIcon,
+    BalanceTable,
+    BalanceSummary,
+    AccountSources,
+  ],
   providers: [BalanceStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -50,7 +53,7 @@ const COLORS = ['#d98e04', '#0e8f7e', '#7c4dcc', '#e8710a'];
             data-testid="error"
           >
             <p>{{ 'balance.loadFailed' | transloco }}</p>
-            <button type="button" class="btn btn-primary mt-2" (click)="store.load()">
+            <button type="button" class="btn btn-soft mt-2" (click)="store.load()">
               {{ 'common.retry' | transloco }}
             </button>
           </div>
@@ -124,14 +127,12 @@ const COLORS = ['#d98e04', '#0e8f7e', '#7c4dcc', '#e8710a'];
             </section>
 
             <section class="grid grid-cols-1 gap-4 xl:grid-cols-2">
-              @for (share of shares(); track share.title) {
-                <div class="rounded-2xl border border-mist bg-white p-5">
-                  <h2 class="mb-4 text-base font-bold">{{ share.title | transloco }}</h2>
-                  <app-donut
-                    [slices]="share.slices"
-                    [center]="'' + share.slices.length"
-                    [caption]="'dashboard.charts.accounts' | transloco"
-                  />
+              @for (side of sides; track side) {
+                <div class="rounded-2xl border border-mist bg-white p-5 shadow-card">
+                  <h2 class="mb-4 text-base font-bold">
+                    {{ 'dashboard.sources.' + side | transloco }}
+                  </h2>
+                  <app-account-sources [report]="report" [side]="side" />
                 </div>
               }
             </section>
@@ -145,7 +146,7 @@ const COLORS = ['#d98e04', '#0e8f7e', '#7c4dcc', '#e8710a'];
                   />
                   <input
                     type="search"
-                    class="w-full rounded-full border border-silver bg-white py-2.5 pl-10 pr-4 text-sm focus:border-sky focus:outline-none focus:ring-2 focus:ring-sky"
+                    class="min-h-11 w-full rounded-full border border-silver bg-white py-2.5 pl-10 pr-4 text-sm focus:border-sky focus:outline-none focus:ring-2 focus:ring-sky"
                     [attr.aria-label]="'accounts.filters.search' | transloco"
                     [placeholder]="'accounts.filters.search' | transloco"
                     [value]="store.search()"
@@ -153,7 +154,9 @@ const COLORS = ['#d98e04', '#0e8f7e', '#7c4dcc', '#e8710a'];
                     data-testid="search"
                   />
                 </div>
-                <label class="flex cursor-pointer items-center gap-2 text-sm text-graphite">
+                <label
+                  class="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-graphite"
+                >
                   <input
                     type="checkbox"
                     class="size-4 accent-azure"
@@ -210,28 +213,7 @@ export class BalancePage implements OnInit {
   protected readonly store = inject(BalanceStore);
   private readonly transloco = inject(TranslocoService);
 
-  private readonly language = inject(LanguageService);
-
-  /** Which accounts carry the debits and the credits: the four largest of each. */
-  protected readonly shares = computed(() => {
-    const report = this.store.report();
-    const locale = this.language.current() === 'fr' ? 'fr-FR' : 'en-US';
-    const slices = (side: 'totalDebits' | 'totalCredits'): Slice[] =>
-      (report?.lines ?? [])
-        .filter((l) => Number(l[side]) > 0)
-        .sort((a, b) => Number(b[side]) - Number(a[side]))
-        .slice(0, COLORS.length)
-        .map((l, i) => ({
-          label: l.accountName,
-          value: Number(l[side]),
-          display: formatMoney(l[side], report!.currencyCode, locale),
-          color: COLORS[i],
-        }));
-    return [
-      { title: 'balance.debitShare', slices: slices('totalDebits') },
-      { title: 'balance.creditShare', slices: slices('totalCredits') },
-    ].filter((share) => share.slices.length > 0);
-  });
+  protected readonly sides = ['debit', 'credit'] as const;
 
   ngOnInit(): void {
     this.store.load();

@@ -29,7 +29,7 @@ export interface RowAction {
   template: `
     <button
       type="button"
-      class="flex size-10 items-center justify-center rounded-lg text-graphite hover:bg-fog hover:text-ink focus-visible:outline-2 focus-visible:outline-sky"
+      class="flex size-11 items-center justify-center rounded-lg text-graphite hover:bg-fog hover:text-ink focus-visible:outline-2 focus-visible:outline-sky"
       [attr.aria-label]="label()"
       [attr.aria-expanded]="open()"
       (click)="open.set(!open())"
@@ -44,7 +44,7 @@ export interface RowAction {
         @for (action of actions(); track action.id) {
           <button
             type="button"
-            class="block min-h-10 w-full px-4 text-left text-sm font-semibold hover:bg-fog"
+            class="block min-h-11 w-full px-4 text-left text-sm font-semibold hover:bg-fog"
             [class.text-negative]="action.danger"
             (click)="choose(action.id)"
             [attr.data-testid]="'action-' + action.id"

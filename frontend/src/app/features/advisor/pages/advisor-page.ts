@@ -75,6 +75,9 @@ import { RecommendationCard } from '../ui/recommendation-card';
             data-testid="error"
           >
             <p>{{ 'advisor.failed' | transloco }}</p>
+            <button type="button" class="btn btn-soft mt-2" (click)="store.analyze()">
+              {{ 'common.retry' | transloco }}
+            </button>
           </div>
         }
         @default {
@@ -101,7 +104,7 @@ import { RecommendationCard } from '../ui/recommendation-card';
                 >
                   <button
                     type="button"
-                    class="rounded-full px-4 py-2 text-sm font-semibold"
+                    class="min-h-11 rounded-full px-4 py-2 text-sm font-semibold"
                     [class]="
                       store.category() === 'ALL'
                         ? 'bg-azure text-white shadow-card'
@@ -116,7 +119,7 @@ import { RecommendationCard } from '../ui/recommendation-card';
                   @for (entry of store.categories(); track entry.category) {
                     <button
                       type="button"
-                      class="rounded-full px-4 py-2 text-sm font-semibold"
+                      class="min-h-11 rounded-full px-4 py-2 text-sm font-semibold"
                       [class]="
                         store.category() === entry.category
                           ? 'bg-azure text-white shadow-card'

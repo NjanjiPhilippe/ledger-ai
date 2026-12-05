@@ -14,7 +14,8 @@ Ces règles s'appliquent à tout écran du frontend. Les jetons vivent dans `fro
 
 - Débit et crédit ne sont jamais codés en rouge et vert : un débit n'est pas une mauvaise nouvelle.
 - Un seul bouton Mandarine (`btn-primary`) par vue. Les actions secondaires, dont le raccourci de la barre latérale et « Réessayer », sont en `btn-soft`.
-- La couleur n'est jamais la seule information.
+- La couleur n'est jamais la seule information. Les statuts de compte (actif, inactif) ont aussi une icône.
+- La Mandarine n'a que trois autres emplois : les brouillons, le bouton de confirmation d'un dialogue et la marque.
 
 ## Statuts d'écriture
 Toujours via `app-entry-status` : icône, mot et couleur.
@@ -32,7 +33,7 @@ Chaque bloc répond à une question :
 3. D'où viennent les montants ? Sources des débits et des crédits : 4 comptes, puis « Autres ».
 4. Que s'est-il passé ? Écritures récentes.
 
-- Pas de graphique en anneau, de jauge ni de score sans action ou calcul explicable.
+- Pas de graphique en anneau, de jauge ni de score sans action ou calcul explicable. Pour comparer des comptes, utiliser `app-account-sources` (tableau de bord et balance).
 - N'afficher que ce que l'API fournit : pas de période ni de variation tant que la balance ne les gère pas.
 - Cartes d'indicateurs blanches, sans dégradé ni icône décorative.
 

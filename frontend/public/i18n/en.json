@@ -271,7 +271,8 @@
     },
     "postedToast": "Entry \"{{description}}\" posted",
     "reversedToast": "Entry \"{{description}}\" reversed",
-    "view": "View details"
+    "view": "View details",
+    "breadcrumb": "Breadcrumb"
   },
   "balance": {
     "title": "Trial balance",
@@ -301,9 +302,7 @@
         "label": "Net result",
         "hint": "Revenue minus expenses over the period."
       }
-    },
-    "debitShare": "Debit breakdown",
-    "creditShare": "Credit breakdown"
+    }
   },
   "advisor": {
     "badge": "AI advisor",

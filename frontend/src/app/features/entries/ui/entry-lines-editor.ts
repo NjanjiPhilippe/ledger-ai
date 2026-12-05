@@ -73,7 +73,7 @@ export interface LineChange {
             @for (side of sides; track side) {
               <button
                 type="button"
-                class="px-3 py-2.5"
+                class="min-h-11 px-3 py-2.5"
                 [class]="line.side === side ? 'bg-azure text-white' : 'text-graphite hover:bg-fog'"
                 [attr.aria-pressed]="line.side === side"
                 (click)="lineChange.emit({ id: line.id, patch: { side } })"
@@ -113,7 +113,7 @@ export interface LineChange {
 
           <button
             type="button"
-            class="justify-self-end rounded-lg p-2.5 text-graphite hover:bg-white hover:text-negative disabled:opacity-40"
+            class="flex size-11 items-center justify-center justify-self-end rounded-lg text-graphite hover:bg-white hover:text-negative disabled:opacity-40"
             [disabled]="lines().length <= 2"
             [attr.aria-label]="'entry.removeLine' | transloco: { n: index + 1 }"
             (click)="remove.emit(line.id)"
@@ -142,7 +142,7 @@ export interface LineChange {
       </button>
       <button
         type="button"
-        class="group relative flex size-12 items-center justify-center rounded-xl bg-fog text-accent hover:bg-neutral-soft focus-visible:outline-2 focus-visible:outline-sky"
+        class="group relative flex size-12 items-center justify-center rounded-xl bg-fog text-ink hover:bg-neutral-soft focus-visible:outline-2 focus-visible:outline-sky"
         [attr.aria-label]="'entry.addCredit' | transloco"
         (click)="add.emit('CREDIT')"
         data-testid="add-credit"

@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { TrialBalance } from '../../../core/api/api-types';
-import { parseDecimal, sum, toDecimalString, ZERO } from '../../../shared/money/decimal';
-import { MoneyPipe } from '../../../shared/money/money.pipe';
+import { TrialBalance } from '../../core/api/api-types';
+import { parseDecimal, sum, toDecimalString, ZERO } from '../money/decimal';
+import { MoneyPipe } from '../money/money.pipe';
 
 const SHOWN = 4;
 

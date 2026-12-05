@@ -35,7 +35,7 @@ import { AppIcon } from './icon';
       >
         <button
           type="button"
-          class="absolute top-3.5 right-3.5 flex size-10 items-center justify-center rounded-lg bg-fog text-graphite hover:text-ink"
+          class="absolute top-3.5 right-3.5 flex size-11 items-center justify-center rounded-lg bg-fog text-graphite hover:text-ink"
           [attr.aria-label]="'common.close' | transloco"
           (click)="dismissed.emit()"
           data-testid="dialog-close"
@@ -56,7 +56,7 @@ import { AppIcon } from './icon';
           </button>
           <button
             type="button"
-            class="rounded-full px-4 py-2 text-sm font-medium text-white shadow-card disabled:opacity-60"
+            class="min-h-11 rounded-full px-4 py-2 text-sm font-medium text-white shadow-card disabled:opacity-60"
             [class]="danger() ? 'bg-negative hover:opacity-90' : 'bg-accent hover:bg-accent-deep'"
             [disabled]="busy()"
             (click)="confirmed.emit()"
