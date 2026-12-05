@@ -154,15 +154,14 @@
     "kpi": {
       "label": "Chiffres clés",
       "debits": "Total des débits",
-      "credits": "Total des crédits",
       "balanced": "Équilibré",
-      "balancedHint": "Les débits égalent les crédits",
       "unbalanced": "Déséquilibré",
-      "unbalancedHint": "Les débits et les crédits diffèrent",
       "assets": "Total de l'actif",
       "net": "Résultat net",
       "netHint": "Produits moins charges",
-      "gapHint": "Écart : {{gap}}"
+      "gapHint": "Écart : {{gap}}",
+      "drafts": "Brouillons",
+      "draftsHint": "À vérifier"
     },
     "trialBalance": {
       "total": "Total",
@@ -173,21 +172,21 @@
         "balance": "Solde"
       }
     },
-    "types": {
-      "title": "Comptes par type"
-    },
     "entries": {
       "title": "Écritures récentes",
       "empty": "Aucune écriture n'a encore été enregistrée.",
       "viewAll": "Tout voir"
     },
     "title": "Tableau de bord",
-    "charts": {
-      "movements": "Débits et crédits par compte",
-      "statuses": "Écritures par statut",
-      "assets": "Répartition de l'actif",
-      "entries": "écritures",
-      "accounts": "comptes",
+    "drafts": {
+      "title": "À traiter",
+      "review": "Vérifier",
+      "empty": "Aucun brouillon à vérifier."
+    },
+    "sources": {
+      "debit": "Sources des débits",
+      "credit": "Sources des crédits",
+      "others": "Autres",
       "empty": "Rien à représenter pour le moment."
     }
   },

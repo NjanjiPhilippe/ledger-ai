@@ -31,7 +31,7 @@ export type PanelStatus = 'loading' | 'loaded' | 'error';
           >
             <app-icon name="alertTriangle" class="size-6" />
             <p class="text-sm">{{ 'panel.failed' | transloco }}</p>
-            <button type="button" class="btn btn-primary" (click)="retry.emit()">
+            <button type="button" class="btn btn-soft" (click)="retry.emit()">
               <app-icon name="refresh" class="size-4" />
               {{ 'common.retry' | transloco }}
             </button>

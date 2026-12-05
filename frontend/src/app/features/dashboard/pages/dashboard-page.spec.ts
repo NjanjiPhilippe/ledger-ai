@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { translocoTesting } from '../../../../testing/transloco';
-import { ACCOUNTS, ENTRIES, TRIAL_BALANCE } from '../../../../testing/ledger';
+import { ACCOUNTS, DRAFT_ENTRY, ENTRIES, TRIAL_BALANCE } from '../../../../testing/ledger';
 import { AuthService } from '../../../core/auth/auth.service';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { DashboardApi } from '../data-access/dashboard.api';
@@ -14,7 +14,7 @@ describe('DashboardPage', () => {
     trialBalance: vi.fn(),
     recentEntries: vi.fn(),
     accounts: vi.fn(),
-    countEntries: vi.fn(),
+    draftEntries: vi.fn(),
   };
 
   async function open(roles: string[] = ['admin']) {
@@ -43,7 +43,9 @@ describe('DashboardPage', () => {
     api.trialBalance.mockReset().mockReturnValue(of(TRIAL_BALANCE));
     api.recentEntries.mockReset().mockReturnValue(of(ENTRIES));
     api.accounts.mockReset().mockReturnValue(of(ACCOUNTS));
-    api.countEntries.mockReset().mockReturnValue(of(2));
+    api.draftEntries
+      .mockReset()
+      .mockReturnValue(of({ ...ENTRIES, content: [DRAFT_ENTRY], totalElements: 2 }));
   });
 
   const all = (element: HTMLElement, selector: string) =>
@@ -59,21 +61,23 @@ describe('DashboardPage', () => {
     expect(values[0]).toMatch(/2,450,000/);
     expect(values[1]).toMatch(/2,450,000/);
     expect(values[2]).toMatch(/2,450,000/);
-    expect(values[3]).toMatch(/2,450,000/);
-    expect(all(element, '[data-testid="kpi-hint"]')[1]).toBe('Balanced');
+    expect(values[3]).toBe('2');
+    expect(all(element, '[data-testid="kpi-hint"]')[2]).toBe('Balanced');
   });
 
-  it('counts the entries of each status and shows the movements by account name', async () => {
+  it('lists the drafts and the sources of each side by account name', async () => {
     const { element } = await open();
 
-    expect(api.countEntries).toHaveBeenCalledTimes(3);
-    expect(all(element, '[data-testid="status-chart"] [data-testid="slice"]')[0]).toMatch(
-      /^Posted\s*2\s*33%$/,
-    );
-    expect(element.querySelectorAll('[data-testid="movement"]')).toHaveLength(2);
+    expect(element.querySelectorAll('[data-testid="draft"]')).toHaveLength(1);
+    expect(element.querySelectorAll('[data-testid="source"]')).toHaveLength(2);
     expect(text(element, '[data-testid="entry-debited"]')).toBe('Cash');
-    expect(text(element, '[data-testid="entry-status"]')).toBe('Posted');
     expect(element.textContent).not.toMatch(/[0-9a-f]{8}-[0-9a-f]{4}-/);
+  });
+
+  it('offers a new entry to accountants only', async () => {
+    const { element } = await open(['viewer']);
+
+    expect(element.querySelector('[data-testid="new-entry"]')).toBeNull();
   });
 
   it('flags a ledger that is out of balance', async () => {
@@ -81,7 +85,7 @@ describe('DashboardPage', () => {
 
     const { element } = await open();
 
-    expect(all(element, '[data-testid="kpi-hint"]')[1]).toBe('Out of balance');
+    expect(all(element, '[data-testid="kpi-hint"]')[2]).toMatch(/^Out of balance/);
   });
 
   it('shows a retry in the section that failed, and only there', async () => {
@@ -89,7 +93,7 @@ describe('DashboardPage', () => {
 
     const { fixture, element } = await open();
 
-    // The movements and the asset breakdown are both drawn from the report.
+    // Both source panels are drawn from the report.
     expect(element.querySelectorAll('[data-testid="panel-error"]')).toHaveLength(2);
     expect(element.querySelector('[data-testid="entry-row"]')).not.toBeNull();
 
@@ -97,7 +101,7 @@ describe('DashboardPage', () => {
     await fixture.whenStable();
 
     expect(element.querySelector('[data-testid="panel-error"]')).toBeNull();
-    expect(element.querySelectorAll('[data-testid="movement"]')).toHaveLength(2);
+    expect(element.querySelectorAll('[data-testid="source"]')).toHaveLength(2);
   });
 
   it('is entirely in French when the language is French', async () => {
@@ -107,6 +111,8 @@ describe('DashboardPage', () => {
     await fixture.whenStable();
 
     expect(text(element, 'h1')).toBe('Tableau de bord');
-    expect(text(element, '[data-testid="entry-status"]')).toBe('Comptabilisée');
+    expect(text(element, '[data-testid="entry-row"] [data-testid="entry-status"]')).toBe(
+      'Comptabilisée',
+    );
   });
 });
