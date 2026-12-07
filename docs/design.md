@@ -13,7 +13,7 @@ Ces règles s'appliquent à tout écran du frontend. Les jetons vivent dans `fro
 | Fonds et cartes | blanc, `fog`, `mist` | Les chiffres restent au premier plan |
 
 - Débit et crédit ne sont jamais codés en rouge et vert : un débit n'est pas une mauvaise nouvelle.
-- Un seul bouton Mandarine (`btn-primary`) par vue. Les actions secondaires, dont le raccourci de la barre latérale et « Réessayer », sont en `btn-soft`.
+- Un seul bouton Mandarine (`btn-primary`) par vue. Les actions secondaires, dont « Réessayer », sont en `btn-soft`.
 - La couleur n'est jamais la seule information. Les statuts de compte (actif, inactif) ont aussi une icône.
 - La Mandarine n'a que trois autres emplois : les brouillons, le bouton de confirmation d'un dialogue et la marque.
 
@@ -45,3 +45,8 @@ Chaque bloc répond à une question :
 - Cibles tactiles d'au moins 44 px.
 - Chaque section gère chargement, erreur (avec « Réessayer ») et état vide.
 - Tout texte passe par les fichiers de traduction (`fr` et `en`).
+
+## Navigation
+
+- Barre latérale claire (`fog`), sans icônes ni bouton d'action : le lien actif est en Azur pâle, le logo est « Ledger » + « AI » en Mandarine.
+- La barre du haut porte les réglages de la personne : sélecteur de langue discret, puis menu utilisateur.
