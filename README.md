@@ -116,7 +116,7 @@ cd backend
 |---|---|
 | API (profile `local`) | 8085 |
 | Keycloak | 8180 |
-| PostgreSQL | 5432 |
+| PostgreSQL | 5433 (host side; 5432 inside the container) |
 | Angular frontend (`ng serve`) | 4200 |
 
 - Swagger UI: http://localhost:8085/swagger-ui.html

@@ -354,5 +354,9 @@
       "accountant": "En plus : crée des comptes, saisit et comptabilise.",
       "admin": "En plus : modifie les comptes, extourne et gère les utilisateurs."
     }
+  },
+  "unavailable": {
+    "title": "Service indisponible",
+    "message": "Le serveur de LedgerAI ne répond pas. Rien ne peut être affiché tant qu'il n'est pas relancé. Réessayez dans un instant."
   }
 }
