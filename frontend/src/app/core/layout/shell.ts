@@ -63,20 +63,19 @@ interface NavItem {
         [class.-translate-x-full]="!menuOpen()"
       >
         <aside
-          class="flex h-full flex-col justify-between overflow-y-auto bg-navy p-4 text-white"
+          class="flex h-full flex-col overflow-y-auto border-r border-mist bg-fog p-4 text-ink"
           [attr.aria-label]="'nav.main' | transloco"
         >
-          <div class="space-y-8">
+          <div class="space-y-6">
             <div class="flex items-center justify-between gap-3 px-2 pt-1">
               <a routerLink="/" class="flex items-center gap-3" (click)="menuOpen.set(false)">
-                <span class="h-7 w-3.5 rounded bg-accent" aria-hidden="true"></span>
-                <span class="text-xl font-bold tracking-tight" data-testid="brand">{{
-                  'app.name' | transloco
-                }}</span>
+                <span class="text-xl font-bold tracking-tight" data-testid="brand"
+                  >Ledger<span class="text-accent">AI</span></span
+                >
               </a>
               <button
                 type="button"
-                class="rounded-lg p-1.5 text-white/70 hover:bg-white/10 lg:hidden"
+                class="rounded-lg p-1.5 text-graphite hover:bg-mist lg:hidden"
                 [attr.aria-label]="'nav.closeMenu' | transloco"
                 (click)="menuOpen.set(false)"
               >
@@ -95,38 +94,25 @@ interface NavItem {
                   #active="routerLinkActive"
                   [routerLinkActiveOptions]="{ exact: item.exact }"
                   [attr.aria-current]="active.isActive ? 'page' : null"
-                  class="flex min-h-11 items-center gap-3 rounded-xl px-3.5 focus-visible:outline-2 focus-visible:outline-sky"
+                  class="flex min-h-11 items-center rounded-lg px-3 focus-visible:outline-2 focus-visible:outline-sky"
                   [class]="
-                    active.isActive ? 'bg-azure text-white' : 'text-[#c5d3ee] hover:bg-white/10'
+                    active.isActive ? 'bg-pale text-azure-deep' : 'text-graphite hover:bg-mist'
                   "
                   (click)="menuOpen.set(false)"
                 >
-                  <app-icon [name]="item.icon" class="size-[18px]" />
-                  <span class="flex-1">{{ item.labelKey | transloco }}</span>
+                  {{ item.labelKey | transloco }}
                 </a>
               }
             </nav>
-            @if (canRecord()) {
-              <a
-                routerLink="/entries/new"
-                class="btn btn-soft w-full"
-                (click)="menuOpen.set(false)"
-                data-testid="sidebar-new-entry"
-              >
-                <app-icon name="plus" class="size-4" />
-                {{ 'nav.newEntry' | transloco }}
-              </a>
-            }
-          </div>
-
-          <div class="rounded-xl bg-white p-2 text-ink">
-            <app-language-switcher />
           </div>
         </aside>
       </div>
 
       <div class="min-w-0">
-        <div class="flex justify-end border-b border-mist bg-white px-4 py-2 sm:px-8 lg:py-3">
+        <div
+          class="flex items-center justify-end gap-3 border-b border-mist bg-white px-4 py-2 sm:px-8 lg:py-3"
+        >
+          <app-language-switcher />
           <div class="relative">
             <button
               type="button"
@@ -210,7 +196,6 @@ export class Shell {
   protected readonly menuOpen = signal(false);
   protected readonly userOpen = signal(false);
   protected readonly leaving = signal(false);
-  protected readonly canRecord = computed(() => hasRole(this.auth.appRoles(), 'accountant'));
   /** Profile and password are managed by Keycloak's own account console. */
   protected readonly accountUrl = `${inject(AppConfigService).value.keycloak.issuer}/account`;
 

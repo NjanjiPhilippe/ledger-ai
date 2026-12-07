@@ -66,15 +66,13 @@ describe('Shell', () => {
     expect(element.querySelector('[data-testid="user-role"]')?.textContent?.trim()).toBe('Viewer');
   });
 
-  it('offers recording only to an accountant, and user management only to an administrator', async () => {
+  it('offers user management only to an administrator', async () => {
     const viewer = (await render(['viewer'])).element;
-    expect(viewer.querySelector('[data-testid="sidebar-new-entry"]')).toBeNull();
     expect(links(viewer)).not.toContain('Users');
   });
 
-  it('shows both to an administrator', async () => {
+  it('shows user management to an administrator', async () => {
     const { element } = await render(['admin']);
-    expect(element.querySelector('[data-testid="sidebar-new-entry"]')).not.toBeNull();
     expect(links(element)).toContain('Users');
   });
 
