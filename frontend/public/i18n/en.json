@@ -354,5 +354,9 @@
       "accountant": "Also creates accounts, records and posts entries.",
       "admin": "Also edits accounts, reverses entries and manages users."
     }
+  },
+  "unavailable": {
+    "title": "Service unavailable",
+    "message": "The LedgerAI server is not responding. Nothing can be shown until it is back. Please try again shortly."
   }
 }

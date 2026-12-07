@@ -1,12 +1,17 @@
 import { Routes } from '@angular/router';
 import { authGuard, roleGuard } from './core/auth/auth.guard';
+import { backendGuard } from './core/auth/backend.guard';
 import { Shell } from './core/layout/shell';
 
 export const routes: Routes = [
   {
+    path: 'unavailable',
+    loadComponent: () => import('./core/pages/unavailable-page').then((m) => m.UnavailablePage),
+  },
+  {
     path: '',
     component: Shell,
-    canActivate: [authGuard],
+    canActivate: [authGuard, backendGuard],
     children: [
       {
         path: '',
