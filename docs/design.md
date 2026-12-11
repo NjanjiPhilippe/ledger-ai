@@ -3,31 +3,36 @@
 Ces règles s'appliquent à tout écran du frontend. Les jetons vivent dans `frontend/src/styles.css`.
 
 ## Couleurs
-| Rôle | Jeton | Pourquoi |
-|---|---|---|
-| Action principale et brouillons | `accent` (Mandarine, `#c2500a`) | Attire l'œil ; assez soutenu pour porter du texte blanc |
-| Navigation, liens, débits | `azure` | Couleur de repérage |
-| Crédits (barres) | `#e8710a` | Se distingue de l'Azur ; jamais utilisé pour du texte |
-| Succès, comptabilisé | `positive` | |
-| Erreur, destruction | `negative` | |
-| Fonds et cartes | blanc, `fog`, `mist` | Les chiffres restent au premier plan |
+
+| Rôle                                            | Jeton                                               | Pourquoi                                                                                                                               |
+| ----------------------------------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Navigation, liens, débits                       | `azure` (Sarcelle, `#008073`, teinte 174°)          | Couleur de repérage ; 4,8:1 sur blanc                                                                                                  |
+| Action principale, brouillons, crédits (barres) | `accent` (Ambre, `#f29300`)                         | Teinte de la sarcelle − 137,5° (angle d'or), luminosité 95 %. Trop clair pour du texte blanc (2,4:1) : le texte dessus est `on-accent` |
+| Surfaces sombres, texte sur Ambre               | `navy` / `on-accent` (Sarcelle profonde, `#00453e`) | Même teinte, luminosité 27 %                                                                                                           |
+| Focus, bordures d'information                   | `sky` (Sarcelle claire, `#8fcfc8`)                  | Même teinte, saturation 31 %, luminosité 81 %                                                                                          |
+| Succès, comptabilisé                            | `positive`                                          |                                                                                                                                        |
+| Erreur, destruction                             | `negative`                                          |                                                                                                                                        |
+| Fonds et cartes                                 | blanc, `fog`, `mist`                                | Les chiffres restent au premier plan                                                                                                   |
 
 - Débit et crédit ne sont jamais codés en rouge et vert : un débit n'est pas une mauvaise nouvelle.
-- Un seul bouton Mandarine (`btn-primary`) par vue. Les actions secondaires, dont « Réessayer », sont en `btn-soft`.
+- Un seul bouton Ambre (`btn-primary`) par vue. Les actions secondaires, dont « Réessayer », sont en `btn-soft`.
 - La couleur n'est jamais la seule information. Les statuts de compte (actif, inactif) ont aussi une icône.
-- La Mandarine n'a que trois autres emplois : les brouillons, le bouton de confirmation d'un dialogue et la marque.
+- La Ambre n'a que trois autres emplois : les brouillons, le bouton de confirmation d'un dialogue et la marque.
 
 ## Statuts d'écriture
+
 Toujours via `app-entry-status` : icône, mot et couleur.
 
-| Statut | Libellé | Icône | Couleur |
-|---|---|---|---|
-| `DRAFT` | Brouillon | crayon | Mandarine |
-| `POSTED` | Comptabilisée | coche | vert |
-| `REVERSED` | Extournée | flèche retour | gris |
+| Statut     | Libellé       | Icône         | Couleur |
+| ---------- | ------------- | ------------- | ------- |
+| `DRAFT`    | Brouillon     | crayon        | Ambre   |
+| `POSTED`   | Comptabilisée | coche         | vert    |
+| `REVERSED` | Extournée     | flèche retour | gris    |
 
 ## Tableau de bord
+
 Chaque bloc répond à une question :
+
 1. Où en est-on ? Quatre indicateurs : actif, résultat net, débits (équilibre), brouillons.
 2. Que faire ? « À traiter » liste les brouillons.
 3. D'où viennent les montants ? Sources des débits et des crédits : 4 comptes, puis « Autres ».
@@ -38,15 +43,21 @@ Chaque bloc répond à une question :
 - Cartes d'indicateurs blanches, sans dégradé ni icône décorative.
 
 ## Chiffres
+
 - Montants en `tabular-nums`, formatés par le pipe `money` ; calculs avec `shared/money/decimal`, jamais en flottants.
 - Dans les tableaux, montants alignés à droite.
 
 ## Accessibilité et états
+
 - Cibles tactiles d'au moins 44 px.
 - Chaque section gère chargement, erreur (avec « Réessayer ») et état vide.
 - Tout texte passe par les fichiers de traduction (`fr` et `en`).
 
 ## Navigation
 
-- Barre latérale claire (`fog`), sans icônes ni bouton d'action : le lien actif est en Azur pâle, le logo est « Ledger » + « AI » en Mandarine.
+- Barre latérale claire (`fog`), sans icônes ni bouton d'action : le lien actif est en Sarcelle pâle, le logo est « Ledger » + « AI » en Ambre.
 - La barre du haut porte les réglages de la personne : sélecteur de langue discret, puis menu utilisateur.
+
+## Notifications
+
+- Les toasts s'affichent en haut à droite, 20 rem de large, empilés. Erreur et avertissement sont annoncés (`role="alert"`), succès et information attendent leur tour (`role="status"`). Information en Sarcelle claire, avertissement en Ambre.

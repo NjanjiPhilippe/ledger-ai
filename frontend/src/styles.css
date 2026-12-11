@@ -1,18 +1,22 @@
 @import 'tailwindcss';
 
 /*
- * White plus one cool (azure) and one warm (tangerine) colour. Roles: azure = navigation and links, tangerine = the
- * primary action and drafts, green = success and balanced, red = error and destructive.
+ * White plus three colours from one wheel (HSB): teal (hue 174) for navigation and links, amber (the teal hue minus the
+ * golden angle 137.5, so 36.5, at 95% brightness) for the primary action and drafts, and a deep teal (same hue,
+ * 27% brightness) for dark surfaces and text on amber. A light teal (31% saturation, 81% brightness) is the focus colour.
+ * Green = success and balanced, red = error and destructive.
+ * Amber is too light for white text (2.4:1): the text on it is the deep teal (4.7:1).
  */
 @theme {
   --color-ink: #101828;
-  --color-navy: #0b1f44;
-  --color-azure: #0a58ca;
-  --color-azure-deep: #08439c;
-  --color-pale: #dcebff;
-  --color-sky: #5e9bef;
-  --color-accent: #c2500a;
-  --color-accent-deep: #a34307;
+  --color-navy: #00453e;
+  --color-azure: #008073;
+  --color-azure-deep: #006157;
+  --color-pale: #dff7f5;
+  --color-sky: #8fcfc8;
+  --color-accent: #f29300;
+  --color-on-accent: #00453e;
+  --color-accent-deep: #d98400;
   --color-neutral-soft: #e3e9f3;
   --color-graphite: #566077;
   --color-steel: #8995a9;
@@ -27,8 +31,8 @@
   --color-caution-soft: #fdf3dc;
   --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Sora Variable', 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
-  --shadow-card: 0 1px 3px rgb(11 31 68 / 0.06);
-  --shadow-lift: 0 16px 36px rgb(11 31 68 / 0.18);
+  --shadow-card: 0 1px 3px rgb(0 69 62 / 0.06);
+  --shadow-lift: 0 16px 36px rgb(0 69 62 / 0.18);
 }
 
 h1,
@@ -63,7 +67,7 @@ h2 {
 
 @utility btn-primary {
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
 }
 
 @utility btn-soft {

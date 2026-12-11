@@ -24,7 +24,7 @@ const SHOWN = 4;
           <div class="mt-1.5 h-2.5 rounded-full bg-fog" aria-hidden="true">
             <div
               class="h-2.5 rounded-full"
-              [class]="side() === 'debit' ? 'bg-azure' : 'bg-[#e8710a]'"
+              [class]="side() === 'debit' ? 'bg-azure' : 'bg-accent'"
               [style.width.%]="row.width"
             ></div>
           </div>

@@ -1,6 +1,6 @@
 /*
  * LedgerAI login theme, in step with the web app's tokens (frontend/src/styles.css).
- * Rules: azure for focus and links, orange (white text) for the primary button, no dark mode.
+ * Rules: azure for focus and links, amber (deep teal text) for the primary button, no dark mode.
  */
 :root {
   --color-ink: #101828;
@@ -11,9 +11,10 @@
   --color-pure-white: #ffffff;
   --color-silver: #caced2;
   --color-mist: #e4e9f2;
-  --color-azure: #0a58ca;
-  --color-accent: #c2500a;
-  --color-accent-deep: #9e4108;
+  --color-azure: #008073;
+  --color-accent: #f29300;
+  --color-on-accent: #00453e;
+  --color-accent-deep: #d98400;
   --color-danger: #b42318;
   --color-danger-bg: #fdecea;
 
@@ -218,7 +219,7 @@ h1#kc-page-title {
   font-weight: 500;
   line-height: 1.5;
   letter-spacing: -0.16px;
-  color: var(--color-pure-white);
+  color: var(--color-on-accent);
   background: var(--color-accent);
   border: 1px solid var(--color-accent);
   border-radius: var(--radius-lg);
