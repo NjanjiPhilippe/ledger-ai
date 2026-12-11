@@ -56,8 +56,12 @@ import { AppIcon } from './icon';
           </button>
           <button
             type="button"
-            class="min-h-11 rounded-full px-4 py-2 text-sm font-medium text-white shadow-card disabled:opacity-60"
-            [class]="danger() ? 'bg-negative hover:opacity-90' : 'bg-accent hover:bg-accent-deep'"
+            class="min-h-11 rounded-full px-4 py-2 text-sm font-medium shadow-card disabled:opacity-60"
+            [class]="
+              danger()
+                ? 'bg-negative text-white hover:opacity-90'
+                : 'bg-accent text-on-accent hover:bg-accent-deep'
+            "
             [disabled]="busy()"
             (click)="confirmed.emit()"
             data-testid="confirm-ok"

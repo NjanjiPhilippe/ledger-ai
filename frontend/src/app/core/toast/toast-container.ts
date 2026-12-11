@@ -5,8 +5,8 @@ import { Toast, ToastLevel, ToastService } from './toast.service';
 // Full class names (no string building): Tailwind only generates the classes it can read in the source.
 const LEVEL_CLASSES: Record<ToastLevel, string> = {
   success: 'border-positive/30 bg-positive-soft text-positive',
-  info: 'border-silver bg-white text-ink',
-  warning: 'border-amber-300 bg-amber-50 text-amber-900',
+  info: 'border-sky bg-pale text-azure-deep',
+  warning: 'border-accent/40 bg-caution-soft text-caution',
   error: 'border-negative/30 bg-negative-soft text-negative',
 };
 

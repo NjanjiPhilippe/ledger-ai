@@ -4,7 +4,7 @@ import { JournalEntryStatus } from '../../core/api/api-types';
 import { AppIcon, IconName } from './icon';
 
 const CLASSES: Record<JournalEntryStatus, string> = {
-  DRAFT: 'bg-accent/10 text-accent-deep',
+  DRAFT: 'bg-accent/15 text-caution',
   POSTED: 'bg-positive-soft text-positive',
   REVERSED: 'bg-neutral-soft text-graphite',
 };
