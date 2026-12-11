@@ -119,6 +119,28 @@ cd backend
 | PostgreSQL | 5433 (host side; 5432 inside the container) |
 | Angular frontend (`ng serve`) | 4200 |
 
+### Everything in containers
+
+PostgreSQL, Keycloak, the API (profile `docker`) and the frontend (nginx), all built from this repository:
+
+```bash
+docker compose --profile app up -d --build
+```
+
+Then open http://localhost:4200 (users: `viewer` / `accountant` / `admin`, password = username). The API is on
+http://localhost:8085. Without `--profile app`, `docker compose up -d` still starts only PostgreSQL and Keycloak, for
+development with `./mvnw spring-boot:run` and `ng serve`. Do not run the API both ways at once: both use port 8085.
+
+### Jenkins (local)
+
+```bash
+docker compose -f docker-compose.jenkins.yml up -d --build
+```
+
+Open http://localhost:8090 (first admin password: `docker logs ledgerai-jenkins`), then create a *Pipeline* job from
+SCM pointing at this repository: the `Jenkinsfile` runs the backend and frontend checks, then builds both images.
+Jenkins uses the host's Docker through its socket and runs as root: local use only.
+
 - Swagger UI: http://localhost:8085/swagger-ui.html
 - Health: http://localhost:8085/actuator/health
 - Keycloak admin: http://localhost:8180 (`admin` / `admin`)

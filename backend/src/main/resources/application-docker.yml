@@ -1,0 +1,23 @@
+# Profile used by the backend container (docker compose --profile app). Everything comes from the environment set in
+# docker-compose.yml, with defaults that match it.
+spring:
+  config:
+    activate:
+      on-profile: docker
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://postgres:5432/ledgerai}
+    username: ${DB_USERNAME:ledgerai}
+    password: ${DB_PASSWORD:ledgerai}
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # The token's "iss" is what the browser used to sign in (localhost:8180); the container cannot reach that
+          # address, so the signing keys are fetched from Keycloak's address on the Docker network instead.
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/ledgerai}
+          jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://keycloak:8080/realms/ledgerai/protocol/openid-connect/certs}
+
+server:
+  port: 8085
