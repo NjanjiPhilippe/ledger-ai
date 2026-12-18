@@ -50,7 +50,7 @@ class ReportingControllerTest {
                 Money.of(BigDecimal.valueOf(200), XAF),
                 Money.of(BigDecimal.valueOf(200), XAF));
 
-        when(getTrialBalanceQuery.execute()).thenReturn(trialBalance);
+        when(getTrialBalanceQuery.execute(null, null)).thenReturn(trialBalance);
 
         mockMvc.perform(get("/api/v1/reports/trial-balance"))
                 .andExpect(status().isOk())
@@ -73,11 +73,25 @@ class ReportingControllerTest {
                 Money.of(BigDecimal.ZERO, XAF),
                 Money.of(BigDecimal.ZERO, XAF));
 
-        when(getTrialBalanceQuery.execute()).thenReturn(emptyTrialBalance);
+        when(getTrialBalanceQuery.execute(null, null)).thenReturn(emptyTrialBalance);
 
         mockMvc.perform(get("/api/v1/reports/trial-balance"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.lines").isEmpty())
                 .andExpect(jsonPath("$.currencyCode").value("XAF"));
+    }
+
+    @Test
+    void trialBalancePassesThePeriodToTheQuery() throws Exception {
+        Instant from = Instant.parse("2026-09-01T00:00:00Z");
+        Instant to = Instant.parse("2026-09-30T23:59:59Z");
+        when(getTrialBalanceQuery.execute(from, to)).thenReturn(new TrialBalance(Instant.now(), XAF, List.of(),
+                Money.of(BigDecimal.ZERO, XAF), Money.of(BigDecimal.ZERO, XAF)));
+
+        mockMvc.perform(get("/api/v1/reports/trial-balance")
+                        .param("from", "2026-09-01T00:00:00Z")
+                        .param("to", "2026-09-30T23:59:59Z"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.lines").isEmpty());
     }
 }

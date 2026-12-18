@@ -20,6 +20,8 @@ import java.util.UUID;
 
 import static com.np3.ledgerai.infrastructure.persistence.repository.specifications.JournalEntrySpecifications.createdFrom;
 import static com.np3.ledgerai.infrastructure.persistence.repository.specifications.JournalEntrySpecifications.createdTo;
+import static com.np3.ledgerai.infrastructure.persistence.repository.specifications.JournalEntrySpecifications.descriptionContains;
+import static com.np3.ledgerai.infrastructure.persistence.repository.specifications.JournalEntrySpecifications.hasLineOnAccount;
 import static com.np3.ledgerai.infrastructure.persistence.repository.specifications.JournalEntrySpecifications.hasStatus;
 import static com.np3.ledgerai.infrastructure.persistence.repository.specifications.JournalEntrySpecifications.hasTenant;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -96,6 +98,50 @@ class JournalEntrySpecificationsTest {
         List<JournalEntryEntity> results = repository.findAll(hasTenant(tenantA).and(createdFrom(day2)));
 
         assertThat(results).hasSize(2); // day2 and day3
+    }
+
+    @Test
+    void descriptionContainsIgnoresCaseAndMatchesWildcardsLiterally() {
+        JournalEntryEntity rent = entry(tenantA, accountForTenantA, JournalEntryStatus.DRAFT, day1);
+        rent.setDescription("Office RENT, 100% paid");
+        repository.save(rent);
+
+        assertThat(repository.findAll(hasTenant(tenantA).and(descriptionContains("rent")))).hasSize(1);
+        assertThat(repository.findAll(hasTenant(tenantA).and(descriptionContains("100%")))).hasSize(1);
+        assertThat(repository.findAll(hasTenant(tenantA).and(descriptionContains("%")))).hasSize(1);
+        assertThat(repository.findAll(hasTenant(tenantA).and(descriptionContains("  ")))).hasSize(4);
+    }
+
+    @Test
+    void hasLineOnAccountKeepsTheEntriesThatTouchTheAccountOnce() {
+        UUID otherAccount = persistAccount(tenantA);
+        repository.save(entry(tenantA, otherAccount, JournalEntryStatus.POSTED, day1));
+
+        List<JournalEntryEntity> results = repository.findAll(hasTenant(tenantA).and(hasLineOnAccount(otherAccount)));
+
+        // Both lines of that entry are on the account: the entry is still listed once.
+        assertThat(results).hasSize(1);
+        assertThat(repository.findAll(hasTenant(tenantA).and(hasLineOnAccount(accountForTenantA)))).hasSize(3);
+    }
+
+    @Test
+    void periodTotalsKeepOnlyTheEntriesPostedWithinTheBounds() {
+        UUID tenant = UUID.randomUUID();
+        UUID account = persistAccount(tenant);
+        repository.save(posted(tenant, account, day1));
+        repository.save(posted(tenant, account, day2));
+        repository.save(posted(tenant, account, day3));
+
+        var rows = repository.sumPostedLinesGroupedByAccountAndEntryTypeBetween(tenant, day2, day3);
+
+        assertThat(rows).hasSize(2).allSatisfy(row ->
+                assertThat(row.getTotal()).isEqualByComparingTo(BigDecimal.valueOf(200)));
+    }
+
+    private static JournalEntryEntity posted(UUID tenantId, UUID accountId, Instant postedAt) {
+        JournalEntryEntity entity = entry(tenantId, accountId, JournalEntryStatus.POSTED, postedAt);
+        entity.setPostedAt(postedAt);
+        return entity;
     }
 
     private UUID persistAccount(UUID tenantId) {

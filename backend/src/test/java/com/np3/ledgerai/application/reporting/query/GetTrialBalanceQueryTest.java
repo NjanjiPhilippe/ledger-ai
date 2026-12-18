@@ -4,6 +4,7 @@ import com.np3.ledgerai.domain.model.Account;
 import com.np3.ledgerai.domain.port.AccountRepository;
 import com.np3.ledgerai.domain.port.BalanceProjectionRepository;
 import com.np3.ledgerai.domain.port.DebitCreditTotals;
+import com.np3.ledgerai.domain.port.JournalEntryRepository;
 import com.np3.ledgerai.domain.port.TenantContext;
 import com.np3.ledgerai.domain.valueobject.AccountType;
 import com.np3.ledgerai.domain.valueobject.TenantId;
@@ -23,6 +24,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -40,12 +42,15 @@ class GetTrialBalanceQueryTest {
     private BalanceProjectionRepository balanceProjectionRepository;
     @Mock
     private TenantContext tenantContext;
+    @Mock
+    private JournalEntryRepository journalEntryRepository;
 
     private GetTrialBalanceQuery query;
 
     @BeforeEach
     void setUp() {
-        query = new GetTrialBalanceQuery(accountRepository, balanceProjectionRepository, tenantContext, clock);
+        query = new GetTrialBalanceQuery(accountRepository, balanceProjectionRepository, journalEntryRepository,
+                tenantContext, clock);
         when(tenantContext.currentTenantId()).thenReturn(TENANT_ID);
         when(clock.instant()).thenReturn(FIXED_INSTANT);
     }
@@ -124,5 +129,31 @@ class GetTrialBalanceQueryTest {
         assertThat(result.totalDebits().amount()).isEqualByComparingTo(BigDecimal.valueOf(100));
         assertThat(result.totalCredits().amount()).isEqualByComparingTo(BigDecimal.ZERO);
         assertThat(result.balanced()).isFalse();
+    }
+
+    @Test
+    void aPeriodIsSummedFromTheJournalNotFromTheProjection() {
+        Account cash = Account.open(TENANT_ID, "Cash", AccountType.ASSET, XAF);
+        when(accountRepository.findAllByTenant(TENANT_ID)).thenReturn(List.of(cash));
+        Instant from = Instant.parse("2026-09-01T00:00:00Z");
+        Instant to = Instant.parse("2026-09-30T23:59:59Z");
+        when(journalEntryRepository.sumPostedLinesByAccount(TENANT_ID, from, to)).thenReturn(Map.of(
+                cash.id(), new DebitCreditTotals(BigDecimal.valueOf(70), BigDecimal.valueOf(20))));
+
+        TrialBalance result = query.execute(from, to);
+
+        assertThat(result.totalDebits().amount()).isEqualByComparingTo(BigDecimal.valueOf(70));
+        assertThat(result.lines().getFirst().balance().amount()).isEqualByComparingTo(BigDecimal.valueOf(50));
+        verifyNoInteractions(balanceProjectionRepository);
+    }
+
+    @Test
+    void anOpenStartStillReadsTheJournal() {
+        when(accountRepository.findAllByTenant(TENANT_ID)).thenReturn(List.of());
+        Instant to = Instant.parse("2026-09-30T23:59:59Z");
+        when(journalEntryRepository.sumPostedLinesByAccount(TENANT_ID, null, to)).thenReturn(Map.of());
+
+        assertThat(query.execute(null, to).lines()).isEmpty();
+        verifyNoInteractions(balanceProjectionRepository);
     }
 }

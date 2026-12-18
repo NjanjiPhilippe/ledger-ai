@@ -20,6 +20,10 @@ export interface EntryFilters {
   readonly status?: JournalEntryStatus;
   readonly createdFrom?: string;
   readonly createdTo?: string;
+  /** Words the description contains. */
+  readonly text?: string;
+  /** An account one of the entry's lines is on. */
+  readonly accountId?: string;
 }
 /** Trial balance lines of one account type, with their subtotals (a view of the report, not an API type). */
 export interface BalanceGroup {
