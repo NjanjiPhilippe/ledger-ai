@@ -12,7 +12,8 @@
     "entries": "Écritures",
     "balance": "Balance",
     "advisor": "Conseiller IA",
-    "users": "Utilisateurs"
+    "users": "Utilisateurs",
+    "back": "Retour"
   },
   "auth": {
     "signedInAs": "Connecté en tant que {{name}}",
@@ -153,7 +154,7 @@
     "noRoles": "Aucun rôle attribué",
     "kpi": {
       "label": "Chiffres clés",
-      "debits": "Total des débits",
+      "debits": "Total des mouvements",
       "balanced": "Équilibré",
       "unbalanced": "Déséquilibré",
       "assets": "Total de l'actif",
@@ -161,7 +162,8 @@
       "netHint": "Produits moins charges",
       "gapHint": "Écart : {{gap}}",
       "drafts": "Brouillons",
-      "draftsHint": "À vérifier"
+      "draftsHint": "À vérifier",
+      "assetsHint": "À la fin de la période"
     },
     "trialBalance": {
       "total": "Total",
@@ -187,7 +189,18 @@
       "debit": "Sources des débits",
       "credit": "Sources des crédits",
       "others": "Autres",
-      "empty": "Rien à représenter pour le moment."
+      "empty": "Rien à représenter pour le moment.",
+      "open": "Voir les écritures de {{name}}"
+    },
+    "period": {
+      "label": "Période",
+      "all": "Depuis le début",
+      "thisMonth": "Ce mois-ci",
+      "lastMonth": "Le mois dernier",
+      "thisYear": "Cette année",
+      "custom": "Personnalisée",
+      "from": "Du",
+      "to": "Au"
     }
   },
   "entryStatus": {
@@ -252,7 +265,10 @@
       "allStatuses": "Tous les statuts",
       "from": "Créée à partir du",
       "to": "Créée jusqu'au",
-      "clear": "Effacer les filtres"
+      "clear": "Effacer les filtres",
+      "search": "Rechercher dans les libellés",
+      "account": "Compte",
+      "allAccounts": "Tous les comptes"
     },
     "created": "Créée le",
     "posted": "Comptabilisée le",

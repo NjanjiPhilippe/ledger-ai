@@ -43,6 +43,12 @@ export class EntriesApi {
     if (filters.createdTo) {
       params = params.set('createdTo', filters.createdTo);
     }
+    if (filters.text) {
+      params = params.set('q', filters.text);
+    }
+    if (filters.accountId) {
+      params = params.set('accountId', filters.accountId);
+    }
     return this.http.get<PagedJournalEntries>(this.url('/journal-entries'), { params });
   }
 

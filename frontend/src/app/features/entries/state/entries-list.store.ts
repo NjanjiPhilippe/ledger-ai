@@ -34,6 +34,7 @@ export class EntriesListStore {
   readonly hasPrevious = computed(() => this.pageIndex() > 0);
   readonly hasNext = computed(() => this.pageIndex() + 1 < this.totalPages());
   /** Id to name: the list shows people's words, never identifiers. */
+  readonly accounts = this.accountList.asReadonly();
   readonly accountNames = computed(() => new Map(this.accountList().map((a) => [a.id, a.name])));
 
   load(page = this.requested): void {
@@ -72,12 +73,15 @@ export class EntriesListStore {
     return this.api.reverse(id).pipe(tap(() => this.load()));
   }
 
+  /** A new search starts from the first page. An empty text or an undefined value means "no filter". */
   filter(changes: Partial<EntryFilters>): void {
     const next = { ...this.filtersState(), ...changes };
     this.filtersState.set({
       ...(next.status ? { status: next.status } : {}),
       ...(next.createdFrom ? { createdFrom: next.createdFrom } : {}),
       ...(next.createdTo ? { createdTo: next.createdTo } : {}),
+      ...(next.text?.trim() ? { text: next.text.trim() } : {}),
+      ...(next.accountId ? { accountId: next.accountId } : {}),
     });
     this.load(0);
   }

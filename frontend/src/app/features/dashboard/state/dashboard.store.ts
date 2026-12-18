@@ -15,6 +15,7 @@ import {
   ZERO,
 } from '../../../shared/money/decimal';
 import { DashboardApi } from '../data-access/dashboard.api';
+import { Period } from '../../../shared/period/period';
 
 export type LoadStatus = 'loading' | 'loaded' | 'error';
 
@@ -35,7 +36,15 @@ const ACCOUNTS_SHOWN = 100;
 export class DashboardStore {
   private readonly api = inject(DashboardApi);
 
+  /** The period the figures cover; empty means the whole ledger. */
+  readonly period = signal<Period>({});
+  /** The postings within the period. */
   readonly trialBalance = signal<Loadable<TrialBalance>>(LOADING);
+  /** The position at the end of the period: assets are a stock, not a flow. Only loaded when a period starts. */
+  private readonly position = signal<Loadable<TrialBalance>>(LOADING);
+  private readonly positionReport = computed(() =>
+    this.period().from ? this.position() : this.trialBalance(),
+  );
   readonly entries = signal<Loadable<PagedJournalEntries>>(LOADING);
   readonly accounts = signal<Loadable<PagedAccounts>>(LOADING);
 
@@ -56,11 +65,12 @@ export class DashboardStore {
       return null;
     }
     const dec = (value: string) => parseDecimal(value) ?? ZERO;
-    const of = (type: AccountType) =>
-      sum(report.lines.filter((l) => l.accountType === type).map((l) => dec(l.balance)));
+    const of = (r: TrialBalance, type: AccountType) =>
+      sum(r.lines.filter((l) => l.accountType === type).map((l) => dec(l.balance)));
+    const position = this.positionReport().data;
     return {
-      assets: toDecimalString(of('ASSET')),
-      netResult: toDecimalString(subtract(of('REVENUE'), of('EXPENSE'))),
+      assets: position ? toDecimalString(of(position, 'ASSET')) : null,
+      netResult: toDecimalString(subtract(of(report, 'REVENUE'), of(report, 'EXPENSE'))),
       gap: toDecimalString(abs(subtract(dec(report.totalDebits), dec(report.totalCredits)))),
     };
   });
@@ -76,8 +86,21 @@ export class DashboardStore {
     this.loadAccounts();
   }
 
+  /** Both reports follow the period. */
   loadTrialBalance(): void {
-    this.fetch(this.api.trialBalance(), this.trialBalance);
+    const period = this.period();
+    this.fetch(this.api.trialBalance(period), this.trialBalance);
+    if (period.from) {
+      this.fetch(this.api.trialBalance(period.to ? { to: period.to } : {}), this.position);
+    }
+  }
+
+  setPeriod(period: Period): void {
+    if (period.from === this.period().from && period.to === this.period().to) {
+      return;
+    }
+    this.period.set(period);
+    this.loadTrialBalance();
   }
 
   loadEntries(): void {

@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { PagedAccounts, PagedJournalEntries, TrialBalance } from '../../../core/api/api-types';
 import { AppConfigService } from '../../../core/config/app-config';
+import { Period } from '../../../shared/period/period';
 
 /** The only place of the dashboard feature that knows about HTTP. */
 @Injectable({ providedIn: 'root' })
@@ -14,8 +15,16 @@ export class DashboardApi {
     return `${this.config.value.apiBaseUrl}/api/v1${path}`;
   }
 
-  trialBalance(): Observable<TrialBalance> {
-    return this.http.get<TrialBalance>(this.url('/reports/trial-balance'));
+  /** The postings within the period; with `to` alone, the position at that instant. */
+  trialBalance(period: Period = {}): Observable<TrialBalance> {
+    let params = new HttpParams();
+    if (period.from) {
+      params = params.set('from', period.from);
+    }
+    if (period.to) {
+      params = params.set('to', period.to);
+    }
+    return this.http.get<TrialBalance>(this.url('/reports/trial-balance'), { params });
   }
 
   recentEntries(size: number): Observable<PagedJournalEntries> {

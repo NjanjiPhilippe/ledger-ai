@@ -1,5 +1,8 @@
+import { Location } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ConfirmDialog } from '../../shared/ui/confirm-dialog';
 import { AppIcon, IconName } from '../../shared/ui/icon';
@@ -109,10 +112,22 @@ interface NavItem {
       </div>
 
       <div class="min-w-0">
+        <!-- Sticky under the small-screen header (61px tall), at the very top on large screens. -->
         <div
-          class="flex items-center justify-end gap-3 border-b border-mist bg-white px-4 py-2 sm:px-8 lg:py-3"
+          class="sticky top-[61px] z-20 flex items-center gap-3 border-b border-mist bg-white px-4 py-2 sm:px-8 lg:top-0 lg:py-3"
         >
-          <app-language-switcher />
+          @if (parentPath(); as parent) {
+            <button
+              type="button"
+              class="flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-graphite hover:bg-fog hover:text-ink focus-visible:outline-2 focus-visible:outline-sky"
+              (click)="back(parent)"
+              data-testid="back"
+            >
+              <app-icon name="chevronLeft" class="size-4" />
+              {{ 'nav.back' | transloco }}
+            </button>
+          }
+          <app-language-switcher class="ml-auto" />
           <div class="relative">
             <button
               type="button"
@@ -198,6 +213,35 @@ export class Shell {
   protected readonly leaving = signal(false);
   /** Profile and password are managed by Keycloak's own account console. */
   protected readonly accountUrl = `${inject(AppConfigService).value.keycloak.issuer}/account`;
+
+  private readonly router = inject(Router);
+  private readonly location = inject(Location);
+  private readonly path = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map(() => this.router.url),
+    ),
+    { initialValue: this.router.url },
+  );
+
+  /** On a page under a section (an entry, a new entry), the section it belongs to; null on a section itself. */
+  protected readonly parentPath = computed(() => {
+    const segments = this.path().split(/[?#]/)[0].split('/').filter(Boolean);
+    return segments.length > 1 ? '/' + segments.slice(0, -1).join('/') : null;
+  });
+
+  /**
+   * Back where the user came from, like the browser's button, when they came from inside the app;
+   * opened from a link or a bookmark, there is no such page: the section is the way up.
+   */
+  protected back(parent: string): void {
+    const state = this.location.getState() as { navigationId?: number } | null;
+    if ((state?.navigationId ?? 1) > 1) {
+      this.location.back();
+    } else {
+      void this.router.navigateByUrl(parent);
+    }
+  }
 
   protected readonly items: readonly NavItem[] = [
     { path: '/', labelKey: 'nav.dashboard', icon: 'dashboard', exact: true },

@@ -1,4 +1,6 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { TrialBalance } from '../../core/api/api-types';
 import { parseDecimal, sum, toDecimalString, ZERO } from '../money/decimal';
@@ -6,38 +8,65 @@ import { MoneyPipe } from '../money/money.pipe';
 
 const SHOWN = 4;
 
-/** Where one side (debits or credits) comes from: the largest accounts, then the rest together. */
+/**
+ * Where one side (debits or credits) comes from: the largest accounts, then the rest together.
+ * Given {@link entriesLink}, each account opens its journal entries, filtered with those parameters too.
+ */
 @Component({
   selector: 'app-account-sources',
-  imports: [TranslocoPipe, MoneyPipe],
+  imports: [NgTemplateOutlet, RouterLink, TranslocoPipe, MoneyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <ul class="space-y-3.5">
+    <ul class="space-y-1.5">
       @for (row of rows(); track row.id) {
         <li data-testid="source">
-          <div class="flex justify-between gap-3 text-sm">
-            <span class="truncate">{{ row.name ?? ('dashboard.sources.others' | transloco) }}</span>
-            <strong class="whitespace-nowrap tabular-nums">{{
-              row.amount | money: report().currencyCode
-            }}</strong>
-          </div>
-          <div class="mt-1.5 h-2.5 rounded-full bg-fog" aria-hidden="true">
-            <div
-              class="h-2.5 rounded-full"
-              [class]="side() === 'debit' ? 'bg-azure' : 'bg-accent'"
-              [style.width.%]="row.width"
-            ></div>
-          </div>
+          @if (entriesLink() && row.name) {
+            <a
+              class="-mx-2 block rounded-xl px-2 py-1.5 transition-colors hover:bg-fog focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky"
+              routerLink="/entries"
+              [queryParams]="linkParams(row.id)"
+              [attr.aria-label]="'dashboard.sources.open' | transloco: { name: row.name }"
+              data-testid="source-link"
+            >
+              <ng-container *ngTemplateOutlet="content; context: { $implicit: row }" />
+            </a>
+          } @else {
+            <div class="py-1.5">
+              <ng-container *ngTemplateOutlet="content; context: { $implicit: row }" />
+            </div>
+          }
         </li>
       } @empty {
         <li class="text-sm text-graphite">{{ 'dashboard.sources.empty' | transloco }}</li>
       }
     </ul>
+
+    <ng-template #content let-row>
+      <div class="flex justify-between gap-3 text-sm">
+        <span class="truncate">{{ row.name ?? ('dashboard.sources.others' | transloco) }}</span>
+        <strong class="whitespace-nowrap tabular-nums">{{
+          row.amount | money: report().currencyCode
+        }}</strong>
+      </div>
+      <div class="mt-1.5 h-2.5 rounded-full bg-fog" aria-hidden="true">
+        <div
+          class="h-2.5 rounded-full"
+          [class]="side() === 'debit' ? 'bg-azure' : 'bg-accent'"
+          [style.width.%]="row.width"
+        ></div>
+      </div>
+    </ng-template>
   `,
 })
 export class AccountSources {
   readonly report = input.required<TrialBalance>();
   readonly side = input.required<'debit' | 'credit'>();
+  /** Extra query parameters of the link to an account's entries; null, the rows are not links. */
+  readonly entriesLink = input<Record<string, string> | null>(null);
+
+  protected linkParams(accountId: string): Record<string, string> {
+    return { ...this.entriesLink(), accountId };
+  }
 
   protected readonly rows = computed(() => {
     const key = this.side() === 'debit' ? 'totalDebits' : 'totalCredits';
