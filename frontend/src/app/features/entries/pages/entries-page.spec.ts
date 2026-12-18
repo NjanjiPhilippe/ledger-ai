@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { ACCOUNTS, DRAFT_ENTRY, ENTRIES, ENTRY } from '../../../../testing/ledger';
 import { translocoTesting } from '../../../../testing/transloco';
@@ -12,7 +12,7 @@ import { EntriesPage } from './entries-page';
 describe('EntriesPage', () => {
   const api = { list: vi.fn(), accounts: vi.fn(), post: vi.fn(), reverse: vi.fn() };
 
-  async function open(roles: string[] = ['viewer']) {
+  async function open(roles: string[] = ['viewer'], queryParams: Record<string, string> = {}) {
     localStorage.clear();
     api.list
       .mockReset()
@@ -22,6 +22,10 @@ describe('EntriesPage', () => {
       imports: [EntriesPage, translocoTesting()],
       providers: [
         provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { queryParamMap: convertToParamMap(queryParams) } },
+        },
         { provide: EntriesApi, useValue: api },
         { provide: AuthService, useValue: { appRoles: signal(roles) } },
       ],
@@ -137,5 +141,35 @@ describe('EntriesPage', () => {
     (q(element, 'error')?.querySelector('button') as HTMLButtonElement).click();
     await fixture.whenStable();
     expect(q(element, 'error')).toBeNull();
+  });
+
+  it('starts with the filters given in the address', async () => {
+    await open(['viewer'], {
+      accountId: ACCOUNTS.content[0].id,
+      createdFrom: '2026-09-01T00:00:00Z',
+    });
+
+    expect(api.list).toHaveBeenCalledTimes(1);
+    expect(api.list).toHaveBeenCalledWith(0, 20, {
+      accountId: ACCOUNTS.content[0].id,
+      createdFrom: '2026-09-01T00:00:00Z',
+    });
+  });
+
+  it('searches the descriptions after a pause in typing', async () => {
+    const { element } = await open();
+    vi.useFakeTimers();
+    try {
+      api.list.mockClear();
+      const search = q(element, 'search') as HTMLInputElement;
+      search.value = '  rent ';
+      search.dispatchEvent(new Event('input'));
+
+      expect(api.list).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(300);
+      expect(api.list).toHaveBeenCalledWith(0, 20, { text: 'rent' });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

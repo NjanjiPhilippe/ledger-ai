@@ -1,11 +1,16 @@
-import { signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
+import { Location } from '@angular/common';
+import { provideLocationMocks } from '@angular/common/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { translocoTesting } from '../../../testing/transloco';
 import { AuthService } from '../auth/auth.service';
 import { AppConfigService } from '../config/app-config';
 import { LanguageService } from '../i18n/language.service';
 import { Shell } from './shell';
+
+@Component({ template: '' })
+class Blank {}
 
 describe('Shell', () => {
   const logout = vi.fn();
@@ -16,7 +21,11 @@ describe('Shell', () => {
     TestBed.configureTestingModule({
       imports: [Shell, translocoTesting()],
       providers: [
-        provideRouter([]),
+        provideLocationMocks(),
+        provideRouter([
+          { path: 'entries', component: Blank },
+          { path: 'entries/:id', component: Blank },
+        ]),
         {
           provide: AuthService,
           useValue: {
@@ -126,5 +135,23 @@ describe('Shell', () => {
     expect(element.querySelector('[data-testid="user-role"]')?.textContent?.trim()).toBe('Lecteur');
     expect(element.querySelector('button[lang="fr"]')?.getAttribute('aria-pressed')).toBe('true');
     expect(element.querySelector('button[lang="en"]')?.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('offers a way back on a page under a section only', async () => {
+    const { fixture, element } = await render();
+    const router = TestBed.inject(Router);
+    const back = () => element.querySelector('[data-testid="back"]');
+
+    await router.navigateByUrl('/entries');
+    await fixture.whenStable();
+    expect(back()).toBeNull();
+
+    await router.navigateByUrl('/entries/42?from=dashboard');
+    await fixture.whenStable();
+    expect(back()?.textContent?.trim()).toBe('Back');
+
+    await click(fixture, element, 'back');
+    // Back in the history, where the user came from.
+    expect(TestBed.inject(Location).path()).toBe('/entries');
   });
 });

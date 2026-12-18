@@ -10,6 +10,7 @@ import { DashboardStore } from '../state/dashboard.store';
 import { AccountSources } from '../../../shared/ui/account-sources';
 import { DraftsList } from '../ui/drafts-list';
 import { KpiCard } from '../ui/kpi-card';
+import { PeriodPicker } from '../ui/period-picker';
 import { RecentEntriesList } from '../ui/recent-entries-list';
 
 @Component({
@@ -21,6 +22,7 @@ import { RecentEntriesList } from '../ui/recent-entries-list';
     AppIcon,
     Panel,
     KpiCard,
+    PeriodPicker,
     AccountSources,
     DraftsList,
     RecentEntriesList,
@@ -39,6 +41,8 @@ import { RecentEntriesList } from '../ui/recent-entries-list';
         }
       </div>
 
+      <app-period-picker (periodChange)="store.setPeriod($event)" />
+
       @let report = store.trialBalance().data;
       @let figures = store.figures();
       <section
@@ -47,7 +51,10 @@ import { RecentEntriesList } from '../ui/recent-entries-list';
       >
         <app-kpi-card
           [label]="'dashboard.kpi.assets' | transloco"
-          [value]="report && figures ? (figures.assets | money: report.currencyCode) : '–'"
+          [value]="
+            report && figures?.assets ? (figures!.assets! | money: report.currencyCode) : '–'
+          "
+          [hint]="store.period().to ? ('dashboard.kpi.assetsHint' | transloco) : ''"
         />
         <app-kpi-card
           [label]="'dashboard.kpi.net' | transloco"
@@ -95,7 +102,7 @@ import { RecentEntriesList } from '../ui/recent-entries-list';
             (retry)="store.loadTrialBalance()"
           >
             @if (report) {
-              <app-account-sources [report]="report" [side]="side" />
+              <app-account-sources [report]="report" [side]="side" [entriesLink]="entriesLink()" />
             }
           </app-panel>
         }
@@ -126,6 +133,18 @@ export class DashboardPage implements OnInit {
   private readonly auth = inject(AuthService);
   protected readonly canRecord = computed(() => hasRole(this.auth.appRoles(), 'accountant'));
   protected readonly sides = ['debit', 'credit'] as const;
+
+  /**
+   * An account's entries over the same days. The journal filters on the day an entry was created,
+   * the figures on the day it was posted: the two are usually the same day.
+   */
+  protected readonly entriesLink = computed(() => {
+    const { from, to } = this.store.period();
+    return {
+      ...(from ? { createdFrom: from } : {}),
+      ...(to ? { createdTo: to } : {}),
+    };
+  });
 
   ngOnInit(): void {
     this.store.load();

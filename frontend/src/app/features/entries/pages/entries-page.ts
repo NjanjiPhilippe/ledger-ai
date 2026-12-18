@@ -6,10 +6,10 @@ import {
   OnInit,
   signal,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { finalize } from 'rxjs';
-import { JournalEntry } from '../../../core/api/api-types';
+import { EntryFilters, JournalEntry } from '../../../core/api/api-types';
 import { ToastService } from '../../../core/toast/toast.service';
 import { ConfirmDialog } from '../../../shared/ui/confirm-dialog';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -55,6 +55,7 @@ import { EntriesTable } from '../ui/entries-table';
       <app-entries-filters
         [filters]="store.filters()"
         [hasFilters]="store.hasFilters()"
+        [accounts]="store.accounts()"
         (filterChange)="store.filter($event)"
         (clear)="store.clearFilters()"
       />
@@ -166,8 +167,22 @@ export class EntriesPage implements OnInit {
       });
   }
 
+  private readonly route = inject(ActivatedRoute);
+
+  /** The dashboard links here with filters in the address: an account and a period. */
   ngOnInit(): void {
     this.store.loadAccountNames();
-    this.store.load(0);
+    const params = this.route.snapshot.queryParamMap;
+    const given: Partial<EntryFilters> = {
+      accountId: params.get('accountId') ?? undefined,
+      createdFrom: params.get('createdFrom') ?? undefined,
+      createdTo: params.get('createdTo') ?? undefined,
+      text: params.get('q') ?? undefined,
+    };
+    if (Object.values(given).some(Boolean)) {
+      this.store.filter(given);
+    } else {
+      this.store.load(0);
+    }
   }
 }

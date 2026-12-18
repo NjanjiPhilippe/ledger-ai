@@ -12,7 +12,8 @@
     "entries": "Journal entries",
     "balance": "Trial balance",
     "advisor": "AI advisor",
-    "users": "Users"
+    "users": "Users",
+    "back": "Back"
   },
   "auth": {
     "signedInAs": "Signed in as {{name}}",
@@ -153,7 +154,7 @@
     "noRoles": "No role assigned",
     "kpi": {
       "label": "Key figures",
-      "debits": "Total debits",
+      "debits": "Total movements",
       "balanced": "Balanced",
       "unbalanced": "Out of balance",
       "assets": "Total assets",
@@ -161,7 +162,8 @@
       "netHint": "Revenue minus expenses",
       "gapHint": "Difference: {{gap}}",
       "drafts": "Drafts",
-      "draftsHint": "To review"
+      "draftsHint": "To review",
+      "assetsHint": "At the end of the period"
     },
     "trialBalance": {
       "total": "Total",
@@ -187,7 +189,18 @@
       "debit": "Sources of debits",
       "credit": "Sources of credits",
       "others": "Others",
-      "empty": "Nothing to show yet."
+      "empty": "Nothing to show yet.",
+      "open": "See the entries of {{name}}"
+    },
+    "period": {
+      "label": "Period",
+      "all": "All time",
+      "thisMonth": "This month",
+      "lastMonth": "Last month",
+      "thisYear": "This year",
+      "custom": "Custom",
+      "from": "From",
+      "to": "To"
     }
   },
   "entryStatus": {
@@ -252,7 +265,10 @@
       "allStatuses": "All statuses",
       "from": "Created from",
       "to": "Created until",
-      "clear": "Clear filters"
+      "clear": "Clear filters",
+      "search": "Search the descriptions",
+      "account": "Account",
+      "allAccounts": "All accounts"
     },
     "created": "Created",
     "posted": "Posted",

@@ -86,4 +86,37 @@ describe('DashboardStore', () => {
     pending.next(TRIAL_BALANCE);
     expect(store.trialBalance().status).toBe('loaded');
   });
+
+  it('loads the period, and the position at its end for the assets', () => {
+    const store = create();
+    store.load();
+    const position = {
+      ...TRIAL_BALANCE,
+      lines: TRIAL_BALANCE.lines.map((l) =>
+        l.accountType === 'ASSET' ? { ...l, balance: '9000000.00' } : l,
+      ),
+    };
+    api.trialBalance.mockImplementation((period: { from?: string }) =>
+      of(period.from ? TRIAL_BALANCE : position),
+    );
+
+    store.setPeriod({ from: '2026-09-01T00:00:00Z', to: '2026-09-30T23:59:59Z' });
+
+    expect(api.trialBalance).toHaveBeenCalledWith({
+      from: '2026-09-01T00:00:00Z',
+      to: '2026-09-30T23:59:59Z',
+    });
+    expect(api.trialBalance).toHaveBeenCalledWith({ to: '2026-09-30T23:59:59Z' });
+    expect(store.figures()?.assets).toBe('9000000.00');
+  });
+
+  it('does not reload when the period has not changed', () => {
+    const store = create();
+    store.load();
+    api.trialBalance.mockClear();
+
+    store.setPeriod({});
+
+    expect(api.trialBalance).not.toHaveBeenCalled();
+  });
 });

@@ -115,4 +115,21 @@ describe('DashboardPage', () => {
       'Comptabilisée',
     );
   });
+
+  it('links each source to its entries, over the chosen period', async () => {
+    const { fixture, element } = await open();
+    const link = () =>
+      element.querySelector('[data-testid="source-link"]')?.getAttribute('href') ?? '';
+
+    expect(link()).toContain('/entries?accountId=');
+    expect(link()).not.toContain('createdFrom');
+
+    (element.querySelector('[data-testid="period-thisYear"]') as HTMLElement).click();
+    await fixture.whenStable();
+
+    expect(api.trialBalance).toHaveBeenCalledWith(
+      expect.objectContaining({ from: expect.stringMatching(/-01-01T00:00:00Z$/) }),
+    );
+    expect(link()).toMatch(/createdFrom=\d{4}-01-01T00:00:00Z/);
+  });
 });
