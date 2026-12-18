@@ -692,6 +692,21 @@
           }
         }, {
           "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "accountId",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
           "name" : "page",
           "required" : false,
           "schema" : {
@@ -851,8 +866,25 @@
     },
     "/api/v1/reports/trial-balance" : {
       "get" : {
-        "description" : "Debits, credits and normal-side balance per account. `balanced` must be true if the ledger is consistent.",
+        "description" : "Debits, credits and normal-side balance per account. `balanced` must be true if the ledger is consistent. `from` and `to` (both inclusive, optional) keep the entries posted in that period; `to` alone gives the position as of that instant.",
         "operationId" : "trialBalance",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        } ],
         "responses" : {
           "200" : {
             "content" : {

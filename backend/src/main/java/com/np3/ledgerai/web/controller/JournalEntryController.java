@@ -69,10 +69,12 @@ public class JournalEntryController {
             @RequestParam(required = false) JournalEntryStatus status,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant createdFrom,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant createdTo,
+            @RequestParam(required = false) String q,
+            @RequestParam(required = false) UUID accountId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
 
-        var criteria = new JournalEntrySearchCriteria(status, createdFrom, createdTo);
+        var criteria = new JournalEntrySearchCriteria(status, createdFrom, createdTo, q, accountId);
         var result = searchJournalEntriesQuery.execute(criteria, new PageRequest(page, size));
         return ResponseEntity.ok(PagedResponse.from(result, JournalEntryWebMapper::toResponse));
     }

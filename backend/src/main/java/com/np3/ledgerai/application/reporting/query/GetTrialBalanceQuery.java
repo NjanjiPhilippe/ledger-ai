@@ -5,6 +5,7 @@ import com.np3.ledgerai.domain.model.Account;
 import com.np3.ledgerai.domain.port.AccountRepository;
 import com.np3.ledgerai.domain.port.BalanceProjectionRepository;
 import com.np3.ledgerai.domain.port.DebitCreditTotals;
+import com.np3.ledgerai.domain.port.JournalEntryRepository;
 import com.np3.ledgerai.domain.port.TenantContext;
 import com.np3.ledgerai.domain.service.AccountBalanceCalculator;
 import com.np3.ledgerai.domain.valueobject.AccountId;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.Clock;
+import java.time.Instant;
 import java.util.Currency;
 import java.util.List;
 import java.util.Map;
@@ -30,25 +32,41 @@ public class GetTrialBalanceQuery {
 
     private final AccountRepository accountRepository;
     private final BalanceProjectionRepository balanceProjectionRepository;
+    private final JournalEntryRepository journalEntryRepository;
     private final TenantContext tenantContext;
     private final Clock clock;
 
     public GetTrialBalanceQuery(AccountRepository accountRepository,
                                 BalanceProjectionRepository balanceProjectionRepository,
+                                JournalEntryRepository journalEntryRepository,
                                 TenantContext tenantContext,
                                 Clock clock) {
         this.accountRepository = accountRepository;
         this.balanceProjectionRepository = balanceProjectionRepository;
+        this.journalEntryRepository = journalEntryRepository;
         this.tenantContext = tenantContext;
         this.clock = clock;
     }
 
+    /** Every posting since the ledger began, read from the balance projection. */
     @PreAuthorize("hasRole('VIEWER')")
     public TrialBalance execute() {
+        return execute(null, null);
+    }
+
+    /**
+     * The postings made within {@code [from, to]}, both inclusive, by posting time. A null bound leaves that
+     * side open; with no bound at all the report is read from the balance projection, otherwise from the journal.
+     * With {@code to} alone, the report is the position as of that instant.
+     */
+    @PreAuthorize("hasRole('VIEWER')")
+    public TrialBalance execute(Instant from, Instant to) {
         var tenantId = tenantContext.currentTenantId();
 
         List<Account> accounts = accountRepository.findAllByTenant(tenantId);
-        Map<AccountId, DebitCreditTotals> totalsByAccount = balanceProjectionRepository.findAllTotals(tenantId);
+        Map<AccountId, DebitCreditTotals> totalsByAccount = from == null && to == null
+                ? balanceProjectionRepository.findAllTotals(tenantId)
+                : journalEntryRepository.sumPostedLinesByAccount(tenantId, from, to);
 
         Currency currency = accounts.isEmpty() ? DEFAULT_CURRENCY : accounts.getFirst().currency();
 

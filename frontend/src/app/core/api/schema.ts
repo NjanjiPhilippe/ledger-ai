@@ -201,7 +201,7 @@ export interface paths {
         };
         /**
          * Trial balance
-         * @description Debits, credits and normal-side balance per account. `balanced` must be true if the ledger is consistent.
+         * @description Debits, credits and normal-side balance per account. `balanced` must be true if the ledger is consistent. `from` and `to` (both inclusive, optional) keep the entries posted in that period; `to` alone gives the position as of that instant.
          */
         get: operations["trialBalance"];
         put?: never;
@@ -566,6 +566,8 @@ export interface operations {
                 status?: "DRAFT" | "POSTED" | "REVERSED";
                 createdFrom?: string;
                 createdTo?: string;
+                q?: string;
+                accountId?: string;
                 page?: number;
                 size?: number;
             };
@@ -698,7 +700,10 @@ export interface operations {
     };
     trialBalance: {
         parameters: {
-            query?: never;
+            query?: {
+                from?: string;
+                to?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;

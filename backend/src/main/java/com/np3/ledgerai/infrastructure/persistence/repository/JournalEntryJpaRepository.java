@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -44,6 +45,21 @@ public interface JournalEntryJpaRepository extends JpaRepository<JournalEntryEnt
         GROUP BY l.accountId, l.entryType
         """)
     List<AccountEntryTypeTotal> sumPostedLinesGroupedByAccountAndEntryType(@Param("tenantId") UUID tenantId);
+
+    /** Same totals, for the entries posted within {@code [from, to]} (both inclusive). */
+    @Query("""
+        SELECT l.accountId AS accountId, l.entryType AS entryType, COALESCE(SUM(l.amount), 0) AS total
+        FROM JournalEntryEntity e JOIN e.lines l
+        WHERE e.tenantId = :tenantId
+          AND e.status IN (com.np3.ledgerai.domain.model.JournalEntryStatus.POSTED,
+                           com.np3.ledgerai.domain.model.JournalEntryStatus.REVERSED)
+          AND e.postedAt >= :from
+          AND e.postedAt <= :to
+        GROUP BY l.accountId, l.entryType
+        """)
+    List<AccountEntryTypeTotal> sumPostedLinesGroupedByAccountAndEntryTypeBetween(@Param("tenantId") UUID tenantId,
+                                                                                  @Param("from") Instant from,
+                                                                                  @Param("to") Instant to);
 
     interface AccountEntryTypeTotal {
         UUID getAccountId();

@@ -8,6 +8,7 @@ import com.np3.ledgerai.domain.valueobject.AccountId;
 import com.np3.ledgerai.domain.valueobject.JournalEntryId;
 import com.np3.ledgerai.domain.valueobject.TenantId;
 
+import java.time.Instant;
 import java.util.Map;
 import java.util.Optional;
 
@@ -27,4 +28,10 @@ public interface JournalEntryRepository {
      * A reversed entry is included, since its offsetting reversal entry is posted as well.
      */
     Map<AccountId, DebitCreditTotals> sumPostedLinesByAccount(TenantId tenantId);
+
+    /**
+     * Same totals, limited to the entries posted within {@code [from, to]}, both inclusive.
+     * A null bound leaves that side open.
+     */
+    Map<AccountId, DebitCreditTotals> sumPostedLinesByAccount(TenantId tenantId, Instant from, Instant to);
 }
