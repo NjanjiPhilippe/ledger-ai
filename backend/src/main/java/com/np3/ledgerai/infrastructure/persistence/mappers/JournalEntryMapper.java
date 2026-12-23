@@ -42,7 +42,7 @@ public final class JournalEntryMapper {
 
     public static JournalEntryEntity toEntity(JournalEntry journalEntry) {
         List<JournalEntryLineEmbeddable> lines = journalEntry.lines().stream()
-                .map(JournalEntryMapper::toEmbeddableLine)
+                .map(line -> toEmbeddableLine(journalEntry.tenantId(), line))
                 .collect(Collectors.toList());
 
         UUID reversalOfId = journalEntry.reversalOfId() == null ? null : journalEntry.reversalOfId().value();
@@ -65,8 +65,9 @@ public final class JournalEntryMapper {
         return new TransactionLine(AccountId.of(line.getAccountId()), amount, line.getEntryType());
     }
 
-    private static JournalEntryLineEmbeddable toEmbeddableLine(TransactionLine line) {
+    private static JournalEntryLineEmbeddable toEmbeddableLine(TenantId tenantId, TransactionLine line) {
         return new JournalEntryLineEmbeddable(
+                tenantId.value(),
                 line.accountId().value(),
                 line.amount().amount(),
                 line.amount().currency().getCurrencyCode(),
