@@ -149,6 +149,7 @@ class ResourceServerJwtValidationTest {
                         .subject(UUID.randomUUID().toString())
                         .expirationTime(new Date(System.currentTimeMillis() + 3_600_000))
                         .claim("realm_access", Map.of("roles", List.of(role)))
+                        .claim("tenant_id", UUID.randomUUID().toString())
                         .build();
                 SignedJWT jwt = new SignedJWT(
                         new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(key.getKeyID()).build(), claims);
