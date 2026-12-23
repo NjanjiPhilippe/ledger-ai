@@ -10,6 +10,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -94,7 +96,40 @@ class KeycloakRealmFileTest {
 
     @Test
     void localUsersCoverEachRole() {
-        assertThat(names(realm.get("users"), "username")).containsExactlyInAnyOrder("viewer", "accountant", "admin");
+        assertThat(names(realm.get("users"), "username")).containsExactlyInAnyOrder("viewer", "accountant", "admin", "admin-b");
+    }
+
+    @Test
+    void everyLocalUserBelongsToOneCompanyAndThereAreTwoCompanies() {
+        List<String> companies = new ArrayList<>();
+        for (JsonNode user : realm.get("users")) {
+            List<String> tenants = names(user.get("attributes").get("tenant_id"));
+            assertThat(tenants).as("companies of " + user.get("username").asString()).hasSize(1);
+            companies.add(UUID.fromString(tenants.getFirst()).toString());
+        }
+        assertThat(Set.copyOf(companies)).hasSize(2);
+    }
+
+    @Test
+    void usersCannotEditTheirOwnCompany() throws Exception {
+        // The API trusts the tenant_id claim: a user able to edit it could open another company's books.
+        JsonNode profile = JsonMapper.builder().build().readTree(realm.get("components")
+                .get("org.keycloak.userprofile.UserProfileProvider").get(0)
+                .get("config").get("kc.user.profile.config").get(0).asString());
+
+        for (JsonNode attribute : profile.get("attributes")) {
+            if ("tenant_id".equals(attribute.get("name").asString())) {
+                assertThat(names(attribute.get("permissions").get("edit"))).containsExactly("admin");
+                return;
+            }
+        }
+        throw new AssertionError("tenant_id is not declared in the user profile, so nothing protects it");
+    }
+
+    @Test
+    void bothClientsPutTheCompanyInTheAccessToken() {
+        assertThat(names(client("ledgerai-frontend").get("defaultClientScopes"))).contains("ledgerai-frontend-dedicated-1");
+        assertThat(names(client("ledgerai-dev").get("defaultClientScopes"))).contains("ledgerai-frontend-dedicated-1");
     }
 
     private static JsonNode client(String clientId) {

@@ -35,7 +35,7 @@ Run the backend commands from `backend/`, and `docker compose` from the reposito
 | Keycloak resource server, role hierarchy | ✅ | `viewer` < `accountant` < `admin` |
 | Liquibase migrations, OpenAPI/Swagger | ✅ | |
 | Architecture rules enforced by tests (ArchUnit) | ✅ | [ADR 0001](docs/adr/0001-hexagonal-conventions.md) |
-| Multi-tenancy | 🚧 | Single tenant by design, **multi-tenant-ready**: every table and repository is tenant-scoped behind a `TenantContext` port |
+| Multi-tenancy | 🚧 | One company per user, read from the `tenant_id` claim of the access token; no company, no access (403). Isolation is proven by `TenantIsolationTest`. Still to come: a company record, and tenant checks in the database |
 | AI advisor hardening | 🚧 | Timeouts, structured output, ratios computed in the domain |
 | Chart of accounts, general ledger (account statement) | 📅 | |
 | Balance sheet, income statement, reports as of a date | 📅 | |
@@ -152,6 +152,9 @@ Jenkins uses the host's Docker through its socket and runs as root: local use on
 | `viewer` | viewer | read accounts, entries, reports, ask the advisor |
 | `accountant` | accountant | + create accounts, record and post entries |
 | `admin` | admin | + rename/deactivate accounts, reverse entries |
+| `admin-b` | admin | the same, in a **second company**: sees none of the first one's books |
+
+The company of a user is the `tenant_id` attribute in Keycloak, which only a Keycloak administrator can edit.
 
 **Get a token and call the API** (the `ledgerai-dev` client is a local-only shortcut for curl/Postman; the
 frontend client uses Authorization Code + PKCE):
@@ -271,6 +274,8 @@ LEDGERAI_TEST_POSTGRES_URL=jdbc:postgresql://localhost:5432/ledgerai_test ./mvnw
   starter. `ResourceServerJwtValidationTest` guards this.
 - **After recreating the Keycloak container**: the realm's signing keys are regenerated on every import, so
   restart the API and request a new token.
+- **403 "This user is not attached to a company"**: the token has no `tenant_id`. The realm file is only imported into
+  a new Keycloak container, so after pulling a realm change run `docker compose up -d --force-recreate keycloak`.
 - **Which token to use**: `ledgerai-dev` (password grant) is for curl/Postman only; the frontend uses
   `ledgerai-frontend` with Authorization Code + PKCE.
 
