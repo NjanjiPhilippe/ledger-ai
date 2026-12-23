@@ -36,5 +36,34 @@ services:
     depends_on:
       - postgres
 
+
+  # The application itself. Off by default so that `docker compose up -d` still starts only the infrastructure
+  # (for development with `./mvnw spring-boot:run` and `ng serve`). Start everything with:
+  #   docker compose --profile app up -d --build
+  backend:
+    profiles: ["app"]
+    build: ./backend
+    container_name: ledgerai-backend
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/ledgerai
+      DB_USERNAME: ledgerai
+      DB_PASSWORD: ledgerai
+    ports:
+      - "8085:8085"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    profiles: ["app"]
+    build: ./frontend
+    container_name: ledgerai-frontend
+    # 4200 is the origin Keycloak and the API's CORS rules already accept.
+    ports:
+      - "4200:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
 volumes:
   ledgerai-postgres-data:
