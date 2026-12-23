@@ -7,3 +7,5 @@ databaseChangeLog:
       file: db/changelog/migrations/add_reversal_of_id.yml
   - include:
       file: db/changelog/migrations/balance_projection.yml
+  - include:
+      file: db/changelog/migrations/journal_immutability.yml

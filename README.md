@@ -226,7 +226,17 @@ cd backend
 
 Unit tests per layer (domain, use cases, adapters, mappers, controllers), a framework-free scenario test
 (post then reverse nets every account to zero), architecture rules (ArchUnit) and a consistency test for the
-shipped Keycloak realm. Persistence tests use H2; Testcontainers/PostgreSQL is planned.
+shipped Keycloak realm. Persistence tests use H2, except `JournalImmutabilityPostgresTest`: it proves on a real
+PostgreSQL that the ledger cannot be rewritten from SQL (triggers in `journal_immutability.yml`), and it is skipped
+unless `LEDGERAI_TEST_POSTGRES_URL` is set. CI provides a PostgreSQL service for it. Locally:
+
+```bash
+docker compose up -d postgres
+docker exec ledgerai-postgres createdb -U ledgerai ledgerai_test
+cd backend
+LEDGERAI_TEST_POSTGRES_URL=jdbc:postgresql://localhost:5432/ledgerai_test ./mvnw test
+# PowerShell: $env:LEDGERAI_TEST_POSTGRES_URL = "jdbc:postgresql://localhost:5432/ledgerai_test"; ./mvnw test
+```
 
 ## Troubleshooting
 
@@ -251,8 +261,13 @@ Documented rather than hidden, and the source of the next episodes:
   no projection row yet can collide on the primary key: one fails cleanly and can be retried.
 - **Single currency per ledger in reports.** The trial balance takes its currency from the first account.
 - **AI advisor**: no HTTP timeouts or retries, the model computes figures itself, and results are not stored.
-- **Tests**: persistence tests (including the concurrency test) run on H2 while production uses PostgreSQL;
-  Testcontainers is planned.
+- **Tests**: persistence tests (including the concurrency test) run on H2 while production uses PostgreSQL; only
+  the database immutability test runs on a real PostgreSQL (see Tests). Testcontainers is planned.
+- **Database guard.** PostgreSQL refuses any UPDATE or DELETE on journal lines, any DELETE on journal entries, and
+  any change to an entry other than the DRAFT → POSTED → REVERSED status moves. It does not yet refuse an INSERT
+  of an extra line into an already posted entry (a deferred check that debits equal credits per entry would close
+  that), nor a TRUNCATE, and the table owner can still disable the triggers. Separate database roles are the
+  stronger next step.
 
 ## Tech stack
 
