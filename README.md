@@ -35,7 +35,7 @@ Run the backend commands from `backend/`, and `docker compose` from the reposito
 | Keycloak resource server, role hierarchy | ✅ | `viewer` < `accountant` < `admin` |
 | Liquibase migrations, OpenAPI/Swagger | ✅ | |
 | Architecture rules enforced by tests (ArchUnit) | ✅ | [ADR 0001](docs/adr/0001-hexagonal-conventions.md) |
-| Multi-tenancy | 🚧 | One company per user, read from the `tenant_id` claim of the access token; no company, no access (403). Isolation is proven by `TenantIsolationTest`. Still to come: a company record, and tenant checks in the database |
+| Multi-tenancy | 🚧 | One company per user, read from the `tenant_id` claim of the access token; no company, no access (403). Isolation is proven by `TenantIsolationTest`, and the database refuses references between two companies (`TenantIntegrityTest`). Still to come: a company record |
 | AI advisor hardening | 🚧 | Timeouts, structured output, ratios computed in the domain |
 | Chart of accounts, general ledger (account statement) | 📅 | |
 | Balance sheet, income statement, reports as of a date | 📅 | |
@@ -251,9 +251,10 @@ cd backend
 
 Unit tests per layer (domain, use cases, adapters, mappers, controllers), a framework-free scenario test
 (post then reverse nets every account to zero), architecture rules (ArchUnit) and a consistency test for the
-shipped Keycloak realm. Persistence tests use H2, except `JournalImmutabilityPostgresTest`: it proves on a real
-PostgreSQL that the ledger cannot be rewritten from SQL (triggers in `journal_immutability.yml`), and it is skipped
-unless `LEDGERAI_TEST_POSTGRES_URL` is set. CI provides a PostgreSQL service for it. Locally:
+shipped Keycloak realm. Persistence tests use H2, except `TenantIntegrityPostgresTest` (no reference between two companies) and
+`JournalImmutabilityPostgresTest`: it proves on a real
+PostgreSQL that the ledger cannot be rewritten from SQL (triggers in `journal_immutability.yml`), and both are skipped
+unless `LEDGERAI_TEST_POSTGRES_URL` is set. CI provides a PostgreSQL service for them. Locally:
 
 ```bash
 docker compose up -d postgres
@@ -289,7 +290,7 @@ Documented rather than hidden, and the source of the next episodes:
 - **Single currency per ledger in reports.** The trial balance takes its currency from the first account.
 - **AI advisor**: no HTTP timeouts or retries, the model computes figures itself, and results are not stored.
 - **Tests**: persistence tests (including the concurrency test) run on H2 while production uses PostgreSQL; only
-  the database immutability test runs on a real PostgreSQL (see Tests). Testcontainers is planned.
+  the database immutability and tenant integrity tests run on a real PostgreSQL (see Tests). Testcontainers is planned.
 - **Database guard.** PostgreSQL refuses any UPDATE or DELETE on journal lines, any DELETE on journal entries, and
   any change to an entry other than the DRAFT → POSTED → REVERSED status moves. It does not yet refuse an INSERT
   of an extra line into an already posted entry (a deferred check that debits equal credits per entry would close

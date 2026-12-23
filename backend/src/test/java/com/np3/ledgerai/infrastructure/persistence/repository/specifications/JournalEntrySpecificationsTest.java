@@ -159,8 +159,8 @@ class JournalEntrySpecificationsTest {
         JournalEntryEntity entity = new JournalEntryEntity();
         entity.setId(UUID.randomUUID());
         entity.setTenantId(tenantId);
-        entity.setLines(List.of(line(accountId, BigDecimal.valueOf(100), EntryType.DEBIT),
-                line(accountId, BigDecimal.valueOf(100), EntryType.CREDIT)));
+        entity.setLines(List.of(line(tenantId, accountId, BigDecimal.valueOf(100), EntryType.DEBIT),
+                line(tenantId, accountId, BigDecimal.valueOf(100), EntryType.CREDIT)));
         entity.setDescription("Test entry");
         entity.setCreatedAt(createdAt);
         entity.setCreatedBy(UUID.randomUUID());
@@ -168,8 +168,9 @@ class JournalEntrySpecificationsTest {
         return entity;
     }
 
-    private static JournalEntryLineEmbeddable line(UUID accountId, BigDecimal amount, EntryType entryType) {
+    private static JournalEntryLineEmbeddable line(UUID tenantId, UUID accountId, BigDecimal amount, EntryType entryType) {
         JournalEntryLineEmbeddable line = new JournalEntryLineEmbeddable();
+        line.setTenantId(tenantId);
         line.setAccountId(accountId);
         line.setAmount(amount);
         line.setCurrencyCode("XAF");

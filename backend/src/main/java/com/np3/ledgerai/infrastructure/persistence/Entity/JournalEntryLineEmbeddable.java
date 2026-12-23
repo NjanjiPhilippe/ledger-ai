@@ -19,6 +19,10 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 public class JournalEntryLineEmbeddable {
+    /** Repeats the tenant of the entry, so that the database can refuse a line on another tenant's account. */
+    @Column(name = "tenant_id", nullable = false, updatable = false)
+    private UUID tenantId;
+
     @Column(name = "account_id", nullable = false)
     private UUID accountId;
 

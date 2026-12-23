@@ -1,0 +1,128 @@
+databaseChangeLog:
+  # Two companies must not be mixed, even by SQL or by a bug that forgets a tenant filter. Every reference between
+  # ledger tables therefore carries the tenant: (id, tenant_id) instead of id alone. The composite keys replace the
+  # former single-column ones, which they imply.
+  - changeSet:
+      id: 20261223-01-tenant-scoped-keys
+      author: np3
+      comment: "Targets of the composite foreign keys. id is already unique: these add no new rule."
+      changes:
+        - addUniqueConstraint:
+            tableName: account
+            columnNames: id, tenant_id
+            constraintName: uq_account_id_tenant
+        - addUniqueConstraint:
+            tableName: journal_entry
+            columnNames: id, tenant_id
+            constraintName: uq_journal_entry_id_tenant
+
+  - changeSet:
+      id: 20261223-02-journal-entry-line-tenant
+      author: np3
+      comment: >-
+        A line repeats the tenant of its entry. Filling the existing lines is an UPDATE, which the append-only
+        trigger refuses: it is disabled for that statement only, in this transaction (the table stays locked).
+      changes:
+        - addColumn:
+            tableName: journal_entry_line
+            columns:
+              - column:
+                  name: tenant_id
+                  type: uuid
+        - sql:
+            dbms: postgresql
+            sql: ALTER TABLE journal_entry_line DISABLE TRIGGER trg_journal_entry_line_append_only
+        - sql:
+            sql: >-
+              UPDATE journal_entry_line SET tenant_id =
+              (SELECT e.tenant_id FROM journal_entry e WHERE e.id = journal_entry_line.journal_entry_id)
+        - sql:
+            dbms: postgresql
+            sql: ALTER TABLE journal_entry_line ENABLE TRIGGER trg_journal_entry_line_append_only
+        - addNotNullConstraint:
+            tableName: journal_entry_line
+            columnName: tenant_id
+            columnDataType: uuid
+      rollback:
+        - dropColumn:
+            tableName: journal_entry_line
+            columnName: tenant_id
+
+  - changeSet:
+      id: 20261223-03-tenant-scoped-references
+      author: np3
+      comment: "A line, a reversal and a balance can only point at records of their own tenant."
+      changes:
+        - dropForeignKeyConstraint:
+            baseTableName: journal_entry_line
+            constraintName: fk_line_journal_entry
+        - dropForeignKeyConstraint:
+            baseTableName: journal_entry_line
+            constraintName: fk_line_account
+        - dropForeignKeyConstraint:
+            baseTableName: journal_entry
+            constraintName: fk_journal_entry_reversal_of
+        - dropForeignKeyConstraint:
+            baseTableName: balance_projection
+            constraintName: fk_balance_projection_account
+        - addForeignKeyConstraint:
+            constraintName: fk_line_journal_entry_tenant
+            baseTableName: journal_entry_line
+            baseColumnNames: journal_entry_id, tenant_id
+            referencedTableName: journal_entry
+            referencedColumnNames: id, tenant_id
+        - addForeignKeyConstraint:
+            constraintName: fk_line_account_tenant
+            baseTableName: journal_entry_line
+            baseColumnNames: account_id, tenant_id
+            referencedTableName: account
+            referencedColumnNames: id, tenant_id
+        - addForeignKeyConstraint:
+            constraintName: fk_reversal_of_tenant
+            baseTableName: journal_entry
+            baseColumnNames: reversal_of_id, tenant_id
+            referencedTableName: journal_entry
+            referencedColumnNames: id, tenant_id
+        - addForeignKeyConstraint:
+            constraintName: fk_balance_projection_account_tenant
+            baseTableName: balance_projection
+            baseColumnNames: account_id, tenant_id
+            referencedTableName: account
+            referencedColumnNames: id, tenant_id
+      rollback:
+        - dropForeignKeyConstraint:
+            baseTableName: balance_projection
+            constraintName: fk_balance_projection_account_tenant
+        - dropForeignKeyConstraint:
+            baseTableName: journal_entry
+            constraintName: fk_reversal_of_tenant
+        - dropForeignKeyConstraint:
+            baseTableName: journal_entry_line
+            constraintName: fk_line_account_tenant
+        - dropForeignKeyConstraint:
+            baseTableName: journal_entry_line
+            constraintName: fk_line_journal_entry_tenant
+        - addForeignKeyConstraint:
+            constraintName: fk_line_journal_entry
+            baseTableName: journal_entry_line
+            baseColumnNames: journal_entry_id
+            referencedTableName: journal_entry
+            referencedColumnNames: id
+        - addForeignKeyConstraint:
+            constraintName: fk_line_account
+            baseTableName: journal_entry_line
+            baseColumnNames: account_id
+            referencedTableName: account
+            referencedColumnNames: id
+        - addForeignKeyConstraint:
+            constraintName: fk_journal_entry_reversal_of
+            baseTableName: journal_entry
+            baseColumnNames: reversal_of_id
+            referencedTableName: journal_entry
+            referencedColumnNames: id
+        - addForeignKeyConstraint:
+            constraintName: fk_balance_projection_account
+            baseTableName: balance_projection
+            baseColumnNames: account_id
+            referencedTableName: account
+            referencedColumnNames: id
