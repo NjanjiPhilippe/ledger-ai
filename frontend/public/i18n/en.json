@@ -15,6 +15,15 @@
     "users": "Users",
     "back": "Back"
   },
+  "company": {
+    "unnamed": "Name your company",
+    "edit": "Change the company name",
+    "title": "Company name",
+    "name": "Name",
+    "nameRequired": "Enter a name for the company.",
+    "save": "Save",
+    "saved": "Company name saved"
+  },
   "auth": {
     "signedInAs": "Signed in as {{name}}",
     "logout": "Sign out",

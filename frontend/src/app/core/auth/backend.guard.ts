@@ -4,6 +4,8 @@ import { CanActivateFn, Router } from '@angular/router';
 import { catchError, map, of } from 'rxjs';
 import { HANDLE_ERRORS_LOCALLY } from '../api/api-error.interceptor';
 import { HttpContext } from '@angular/common/http';
+import { Me } from '../api/api-types';
+import { CompanyService } from '../company/company.service';
 import { AppConfigService } from '../config/app-config';
 
 /**
@@ -14,13 +16,17 @@ import { AppConfigService } from '../config/app-config';
 export const backendGuard: CanActivateFn = () => {
   const http = inject(HttpClient);
   const router = inject(Router);
+  const company = inject(CompanyService);
   const { apiBaseUrl } = inject(AppConfigService).value;
   return http
-    .get(`${apiBaseUrl}/api/v1/me`, {
+    .get<Me>(`${apiBaseUrl}/api/v1/me`, {
       context: new HttpContext().set(HANDLE_ERRORS_LOCALLY, true),
     })
     .pipe(
-      map(() => true),
+      map((me) => {
+        company.remember(me);
+        return true;
+      }),
       catchError((error: unknown) => {
         const status = error instanceof HttpErrorResponse ? error.status : 0;
         // 401 is handled by the auth interceptor path elsewhere; 403 means signed in but not allowed.

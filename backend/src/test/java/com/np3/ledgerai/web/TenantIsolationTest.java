@@ -9,6 +9,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -33,6 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
+@TestPropertySource(properties = "ledgerai.advisor.provider=stub")
 class TenantIsolationTest {
 
     @Autowired
@@ -114,6 +116,33 @@ class TenantIsolationTest {
     }
 
     @Test
+    void theAdvisorOnlyReadsTheBooksOfTheCallersCompany() throws Exception {
+        as(owner, post("/api/v1/advisor/analyze-ledger")).andExpect(status().isOk());
+        // Nothing posted in its own books: there is nothing to analyze, whatever the owner has recorded.
+        as(stranger, post("/api/v1/advisor/analyze-ledger")).andExpect(status().isConflict());
+    }
+
+    @Test
+    void namingOnesCompanyDoesNotNameTheOther() throws Exception {
+        as(owner, get("/api/v1/me")).andExpect(jsonPath("$.companyName").isEmpty());
+
+        name(owner, "Acme").andExpect(status().isOk());
+        name(owner, "Acme SARL").andExpect(status().isOk()).andExpect(jsonPath("$.name").value("Acme SARL"));
+
+        as(owner, get("/api/v1/me")).andExpect(jsonPath("$.companyName").value("Acme SARL"));
+        as(stranger, get("/api/v1/me")).andExpect(jsonPath("$.companyName").isEmpty());
+    }
+
+    @Test
+    void onlyAnAdministratorNamesTheCompanyAndTheNameIsRequired() throws Exception {
+        RequestPostProcessor accountant = member(UUID.randomUUID(), "ROLE_ACCOUNTANT");
+
+        name(accountant, "Acme").andExpect(status().isForbidden());
+        name(owner, " ").andExpect(status().isBadRequest());
+        name(owner, "a".repeat(121)).andExpect(status().isBadRequest());
+    }
+
+    @Test
     void aUserWithoutACompanyIsRefused() throws Exception {
         RequestPostProcessor nobody = jwt().jwt(token -> token.subject(UUID.randomUUID().toString()))
                 .authorities(new SimpleGrantedAuthority("ROLE_ADMIN"));
@@ -125,6 +154,11 @@ class TenantIsolationTest {
 
     private ResultActions as(RequestPostProcessor user, MockHttpServletRequestBuilder request) throws Exception {
         return mockMvc.perform(request.with(user));
+    }
+
+    private ResultActions name(RequestPostProcessor user, String name) throws Exception {
+        return as(user, put("/api/v1/company").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"%s\"}".formatted(name)));
     }
 
     private Object balanceLines(RequestPostProcessor user) throws Exception {
@@ -150,7 +184,11 @@ class TenantIsolationTest {
     }
 
     private static RequestPostProcessor adminOf(UUID company) {
+        return member(company, "ROLE_ADMIN");
+    }
+
+    private static RequestPostProcessor member(UUID company, String role) {
         return jwt().jwt(token -> token.subject(UUID.randomUUID().toString()).claim("tenant_id", company.toString()))
-                .authorities(new SimpleGrantedAuthority("ROLE_ADMIN"));
+                .authorities(new SimpleGrantedAuthority(role));
     }
 }

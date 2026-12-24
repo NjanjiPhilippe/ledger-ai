@@ -2,14 +2,17 @@ import { Location } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { filter, map } from 'rxjs';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { filter, finalize, map } from 'rxjs';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ConfirmDialog } from '../../shared/ui/confirm-dialog';
 import { AppIcon, IconName } from '../../shared/ui/icon';
 import { AuthService } from '../auth/auth.service';
 import { hasRole, Role } from '../auth/roles';
+import { CompanyNameDialog } from '../company/company-name-dialog';
+import { CompanyService } from '../company/company.service';
 import { AppConfigService } from '../config/app-config';
 import { LanguageSwitcher } from '../i18n/language-switcher';
+import { ToastService } from '../toast/toast.service';
 
 interface NavItem {
   readonly path: string;
@@ -31,6 +34,7 @@ interface NavItem {
     LanguageSwitcher,
     AppIcon,
     ConfirmDialog,
+    CompanyNameDialog,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -85,6 +89,29 @@ interface NavItem {
                 <app-icon name="close" class="size-5" />
               </button>
             </div>
+
+            @if (canNameCompany()) {
+              <button
+                type="button"
+                class="-mt-4 flex min-h-11 w-full items-center gap-2 rounded-lg px-2 text-left text-sm font-semibold text-graphite hover:bg-mist hover:text-ink focus-visible:outline-2 focus-visible:outline-sky"
+                (click)="menuOpen.set(false); naming.set(true)"
+                data-testid="company-edit"
+              >
+                <span class="truncate" [title]="company.name() ?? ''" data-testid="company">{{
+                  company.name() ?? ('company.unnamed' | transloco)
+                }}</span>
+                <app-icon name="pencil" class="size-3.5" />
+                <span class="sr-only">{{ 'company.edit' | transloco }}</span>
+              </button>
+            } @else if (company.name(); as name) {
+              <p
+                class="-mt-4 truncate px-2 text-sm font-semibold text-graphite"
+                [title]="name"
+                data-testid="company"
+              >
+                {{ name }}
+              </p>
+            }
 
             <nav
               class="space-y-1.5 text-sm font-semibold"
@@ -194,6 +221,15 @@ interface NavItem {
       </div>
     </div>
 
+    @if (naming()) {
+      <app-company-name-dialog
+        [name]="company.name()"
+        [saving]="savingName()"
+        (save)="nameCompany($event)"
+        (closed)="naming.set(false)"
+      />
+    }
+
     @if (leaving()) {
       <app-confirm-dialog
         [title]="'auth.confirmLogout.title' | transloco"
@@ -208,9 +244,15 @@ interface NavItem {
 })
 export class Shell {
   protected readonly auth = inject(AuthService);
+  protected readonly company = inject(CompanyService);
+  private readonly toasts = inject(ToastService);
+  private readonly transloco = inject(TranslocoService);
   protected readonly menuOpen = signal(false);
   protected readonly userOpen = signal(false);
   protected readonly leaving = signal(false);
+  protected readonly naming = signal(false);
+  protected readonly savingName = signal(false);
+  protected readonly canNameCompany = computed(() => hasRole(this.auth.appRoles(), 'admin'));
   /** Profile and password are managed by Keycloak's own account console. */
   protected readonly accountUrl = `${inject(AppConfigService).value.keycloak.issuer}/account`;
 
@@ -241,6 +283,21 @@ export class Shell {
     } else {
       void this.router.navigateByUrl(parent);
     }
+  }
+
+  protected nameCompany(name: string): void {
+    this.savingName.set(true);
+    this.company
+      .rename(name)
+      .pipe(finalize(() => this.savingName.set(false)))
+      .subscribe({
+        next: () => {
+          this.toasts.success(this.transloco.translate('company.saved'));
+          this.naming.set(false);
+        },
+        // The failure is toasted by the interceptor; the dialog stays open so that nothing typed is lost.
+        error: () => undefined,
+      });
   }
 
   protected readonly items: readonly NavItem[] = [

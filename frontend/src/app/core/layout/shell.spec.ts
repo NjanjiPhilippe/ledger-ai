@@ -4,7 +4,9 @@ import { provideLocationMocks } from '@angular/common/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { translocoTesting } from '../../../testing/transloco';
+import { of, throwError } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
+import { CompanyService } from '../company/company.service';
 import { AppConfigService } from '../config/app-config';
 import { LanguageService } from '../i18n/language.service';
 import { Shell } from './shell';
@@ -14,9 +16,11 @@ class Blank {}
 
 describe('Shell', () => {
   const logout = vi.fn();
+  const rename = vi.fn();
 
-  async function render(roles: string[] = ['viewer']) {
+  async function render(roles: string[] = ['viewer'], company: string | null = 'Acme') {
     logout.mockReset();
+    rename.mockReset();
     localStorage.clear();
     TestBed.configureTestingModule({
       imports: [Shell, translocoTesting()],
@@ -35,6 +39,7 @@ describe('Shell', () => {
             logout,
           },
         },
+        { provide: CompanyService, useValue: { name: signal(company), rename } },
         {
           provide: AppConfigService,
           useValue: { value: { keycloak: { issuer: 'http://kc/realms/ledgerai' } } },
@@ -83,6 +88,56 @@ describe('Shell', () => {
   it('shows user management to an administrator', async () => {
     const { element } = await render(['admin']);
     expect(links(element)).toContain('Users');
+  });
+
+  const company = (element: HTMLElement) =>
+    element.querySelector('[data-testid="company"]')?.textContent?.trim();
+
+  it('shows the company to everyone, but only an administrator may change its name', async () => {
+    const { element } = await render(['accountant']);
+
+    expect(company(element)).toBe('Acme');
+    expect(element.querySelector('[data-testid="company-edit"]')).toBeNull();
+  });
+
+  it('shows nothing to a viewer while the company has no name', async () => {
+    const { element } = await render(['viewer'], null);
+    expect(company(element)).toBeUndefined();
+  });
+
+  async function typeName(name: string) {
+    const { fixture, element } = await render(['admin'], null);
+    expect(company(element)).toBe('Name your company');
+    await click(fixture, element, 'company-edit');
+    const input = element.querySelector('#company-name') as HTMLInputElement;
+    input.value = name;
+    input.dispatchEvent(new Event('input'));
+    await click(fixture, element, 'company-save');
+    return element;
+  }
+
+  it('lets an administrator name the company', async () => {
+    rename.mockReset();
+    const mounted = typeName('  Acme SARL ');
+    rename.mockReturnValue(of({ id: 't', name: 'Acme SARL' }));
+    const element = await mounted;
+
+    expect(rename).toHaveBeenCalledWith('Acme SARL');
+    expect(element.querySelector('[data-testid="company-form"]')).toBeNull();
+  });
+
+  it('keeps the dialog open when the name could not be saved', async () => {
+    const mounted = typeName('Acme');
+    rename.mockReturnValue(throwError(() => new Error('refused')));
+
+    expect((await mounted).querySelector('[data-testid="company-form"]')).not.toBeNull();
+  });
+
+  it('asks for a name rather than sending an empty one', async () => {
+    const element = await typeName('   ');
+
+    expect(rename).not.toHaveBeenCalled();
+    expect(element.querySelector('[data-testid="company-error"]')).not.toBeNull();
   });
 
   it('opens and closes the menu on small screens', async () => {

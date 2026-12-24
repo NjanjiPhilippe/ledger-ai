@@ -108,6 +108,19 @@
         "required" : [ "amount", "currencyCode" ],
         "type" : "object"
       },
+      "CompanyResponse" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "name" ],
+        "type" : "object"
+      },
       "CreateAccountRequest" : {
         "properties" : {
           "currencyCode" : {
@@ -204,6 +217,10 @@
       },
       "MeResponse" : {
         "properties" : {
+          "companyName" : {
+            "description" : "Null until an administrator has named the company",
+            "type" : [ "string", "null" ]
+          },
           "tenantId" : {
             "format" : "uuid",
             "type" : "string"
@@ -213,7 +230,18 @@
             "type" : "string"
           }
         },
-        "required" : [ "tenantId", "userId" ],
+        "required" : [ "companyName", "tenantId", "userId" ],
+        "type" : "object"
+      },
+      "NameCompanyRequest" : {
+        "properties" : {
+          "name" : {
+            "maxLength" : 120,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "name" ],
         "type" : "object"
       },
       "PagedResponseAccountResponse" : {
@@ -661,6 +689,36 @@
         },
         "summary" : "Analyze the current state of the ledger",
         "tags" : [ "advisor-controller" ]
+      }
+    },
+    "/api/v1/company" : {
+      "put" : {
+        "description" : "The company is the one of the access token. Its name is read from GET /api/v1/me.",
+        "operationId" : "name",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NameCompanyRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CompanyResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Name the signed-in administrator's company",
+        "tags" : [ "company-controller" ]
       }
     },
     "/api/v1/journal-entries" : {

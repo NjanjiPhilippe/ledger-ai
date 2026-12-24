@@ -112,6 +112,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/company": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Name the signed-in administrator's company
+         * @description The company is the one of the access token. Its name is read from GET /api/v1/me.
+         */
+        put: operations["name"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/journal-entries": {
         parameters: {
             query?: never;
@@ -253,6 +273,11 @@ export interface components {
             amount: string;
             currencyCode: string;
         };
+        CompanyResponse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
         CreateAccountRequest: {
             currencyCode: string;
             name: string;
@@ -296,10 +321,15 @@ export interface components {
             status: "DRAFT" | "POSTED" | "REVERSED";
         };
         MeResponse: {
+            /** @description Null until an administrator has named the company */
+            companyName: string | null;
             /** Format: uuid */
             tenantId: string;
             /** Format: uuid */
             userId: string;
+        };
+        NameCompanyRequest: {
+            name: string;
         };
         PagedResponseAccountResponse: {
             content: components["schemas"]["AccountResponse"][];
@@ -556,6 +586,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["AdviceResponse"];
+                };
+            };
+        };
+    };
+    name: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NameCompanyRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CompanyResponse"];
                 };
             };
         };
