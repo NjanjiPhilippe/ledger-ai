@@ -15,6 +15,15 @@
     "users": "Utilisateurs",
     "back": "Retour"
   },
+  "company": {
+    "unnamed": "Nommer l'entreprise",
+    "edit": "Modifier le nom de l'entreprise",
+    "title": "Nom de l'entreprise",
+    "name": "Nom",
+    "nameRequired": "Saisissez un nom pour l'entreprise.",
+    "save": "Enregistrer",
+    "saved": "Nom de l'entreprise enregistré"
+  },
   "auth": {
     "signedInAs": "Connecté en tant que {{name}}",
     "logout": "Se déconnecter",

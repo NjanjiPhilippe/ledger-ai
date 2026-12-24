@@ -11,3 +11,5 @@ databaseChangeLog:
       file: db/changelog/migrations/journal_immutability.yml
   - include:
       file: db/changelog/migrations/tenant_integrity.yml
+  - include:
+      file: db/changelog/migrations/company.yml

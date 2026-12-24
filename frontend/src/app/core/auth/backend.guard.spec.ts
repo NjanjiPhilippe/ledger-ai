@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
 import { Observable } from 'rxjs';
+import { CompanyService } from '../company/company.service';
 import { AppConfigService } from '../config/app-config';
 import { backendGuard } from './backend.guard';
 
@@ -30,7 +31,7 @@ describe('backendGuard', () => {
     const result = new Promise<boolean | UrlTree>((resolve) => run().subscribe(resolve));
     const request = http.expectOne('http://api/api/v1/me');
     if (status === 200) {
-      request.flush({});
+      request.flush({ userId: 'u', tenantId: 't', companyName: 'Acme' });
     } else {
       request.error(new ProgressEvent('error'), { status } as HttpErrorResponse);
     }
@@ -39,6 +40,7 @@ describe('backendGuard', () => {
 
   it('lets the user in when the API answers', async () => {
     expect(await answer(200)).toBe(true);
+    expect(TestBed.inject(CompanyService).name()).toBe('Acme');
   });
 
   it('shows the unavailable page when the API does not answer', async () => {
