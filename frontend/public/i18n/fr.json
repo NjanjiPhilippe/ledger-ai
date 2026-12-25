@@ -154,6 +154,10 @@
     "message": "Votre rôle ne vous permet pas d'ouvrir cette page.",
     "back": "Retour à l'accueil"
   },
+  "noCompany": {
+    "title": "Aucune entreprise",
+    "message": "Votre compte n'est rattaché à aucune entreprise. Demandez à votre administrateur de corriger cela, puis reconnectez-vous."
+  },
   "notFound": {
     "title": "Page introuvable",
     "message": "Cette page n'existe pas.",

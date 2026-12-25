@@ -35,7 +35,7 @@ Run the backend commands from `backend/`, and `docker compose` from the reposito
 | Keycloak resource server, role hierarchy | ✅ | `viewer` < `accountant` < `admin` |
 | Liquibase migrations, OpenAPI/Swagger | ✅ | |
 | Architecture rules enforced by tests (ArchUnit) | ✅ | [ADR 0001](docs/adr/0001-hexagonal-conventions.md) |
-| Multi-tenancy | ✅ | One company per user, read from the `tenant_id` claim of the access token; no company, no access (403). Isolation is proven by `TenantIsolationTest`, and the database refuses references between two companies (`TenantIntegrityTest`). An admin names the company from the sidebar. Attaching a user to a company is done in Keycloak |
+| Multi-tenancy | ✅ | One company per user, read from the `tenant_id` claim of the access token; no company, no access (403). Isolation is proven by `TenantIsolationTest`, and the database refuses references between two companies (`TenantIntegrityTest`). An admin names the company from the sidebar. Attaching a user to a company is done in Keycloak. [ADR 0004](docs/adr/0004-multi-tenancy.md) |
 | AI advisor hardening | 🚧 | Timeouts, structured output, ratios computed in the domain |
 | Chart of accounts, general ledger (account statement) | 📅 | |
 | Balance sheet, income statement, reports as of a date | 📅 | |

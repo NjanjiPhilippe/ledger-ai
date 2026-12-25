@@ -29,9 +29,9 @@ export const backendGuard: CanActivateFn = () => {
       }),
       catchError((error: unknown) => {
         const status = error instanceof HttpErrorResponse ? error.status : 0;
-        // 401 is handled by the auth interceptor path elsewhere; 403 means signed in but not allowed.
+        // 401 is handled by the auth interceptor path elsewhere; 403 means signed in without a company.
         if (status === 403) {
-          return of(router.createUrlTree(['/forbidden']));
+          return of(router.createUrlTree(['/no-company']));
         }
         return of(router.createUrlTree(['/unavailable']));
       }),

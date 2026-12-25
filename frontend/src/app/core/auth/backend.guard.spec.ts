@@ -51,7 +51,7 @@ describe('backendGuard', () => {
     expect(await answer(503)).toBe('/unavailable');
   });
 
-  it('sends a signed-in user who is not allowed to the forbidden page', async () => {
-    expect(await answer(403)).toBe('/forbidden');
+  it('sends a signed-in user without a company to the page that says so', async () => {
+    expect(await answer(403)).toBe('/no-company');
   });
 });

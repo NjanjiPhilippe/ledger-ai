@@ -9,6 +9,11 @@ export const routes: Routes = [
     loadComponent: () => import('./core/pages/unavailable-page').then((m) => m.UnavailablePage),
   },
   {
+    // Outside the shell: its guard is what sends people here, so inside it would redirect forever.
+    path: 'no-company',
+    loadComponent: () => import('./core/pages/no-company-page').then((m) => m.NoCompanyPage),
+  },
+  {
     path: '',
     component: Shell,
     canActivate: [authGuard, backendGuard],

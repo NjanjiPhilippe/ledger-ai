@@ -154,6 +154,10 @@
     "message": "Your role does not allow you to open this page.",
     "back": "Back to home"
   },
+  "noCompany": {
+    "title": "No company",
+    "message": "Your account is not attached to a company. Ask your administrator to fix it, then sign in again."
+  },
   "notFound": {
     "title": "Page not found",
     "message": "This page does not exist.",
