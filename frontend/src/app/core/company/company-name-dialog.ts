@@ -53,7 +53,7 @@ import { FocusTrap } from '../../shared/ui/focus-trap';
             autocomplete="organization"
             class="w-full rounded-lg border border-silver bg-white px-3.5 py-2.5 focus:border-sky focus:outline-none focus:ring-2 focus:ring-sky"
             [attr.aria-invalid]="showError()"
-            aria-describedby="company-name-error"
+            [attr.aria-describedby]="showError() ? 'company-name-error' : null"
           />
           @if (showError()) {
             <p id="company-name-error" class="text-sm text-negative" data-testid="company-error">

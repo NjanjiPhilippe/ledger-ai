@@ -87,7 +87,7 @@ export const ACCOUNT_TYPES: readonly AccountType[] = [
             autocomplete="off"
             class="w-full rounded-lg border border-silver bg-white px-3.5 py-2.5 focus:border-sky focus:outline-none focus:ring-2 focus:ring-sky"
             [attr.aria-invalid]="showNameError()"
-            aria-describedby="account-name-error"
+            [attr.aria-describedby]="showNameError() ? 'account-name-error' : null"
           />
           @if (showNameError()) {
             <p id="account-name-error" class="text-sm text-negative" data-testid="name-error">
@@ -124,7 +124,7 @@ export const ACCOUNT_TYPES: readonly AccountType[] = [
                 autocomplete="off"
                 class="w-full rounded-lg border border-silver bg-white px-3.5 py-2.5 uppercase tabular-nums focus:border-sky focus:outline-none focus:ring-2 focus:ring-sky"
                 [attr.aria-invalid]="showCurrencyError()"
-                aria-describedby="account-currency-error"
+                [attr.aria-describedby]="showCurrencyError() ? 'account-currency-error' : null"
               />
             </div>
           </div>

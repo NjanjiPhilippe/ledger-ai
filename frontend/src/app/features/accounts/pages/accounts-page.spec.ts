@@ -126,6 +126,9 @@ describe('AccountsPage actions', () => {
     input.dispatchEvent(new Event('input'));
   }
 
+  const describedBy = (element: HTMLElement, selector: string) =>
+    element.querySelector(selector)?.getAttribute('aria-describedby');
+
   async function menu(fixture: { whenStable(): Promise<unknown> }, el: HTMLElement, id: string) {
     (q(el, 'row-menu') as HTMLElement).click();
     await fixture.whenStable();
@@ -191,6 +194,8 @@ describe('AccountsPage actions', () => {
 
     expect(create).not.toHaveBeenCalled();
     expect(q(element, 'name-error')?.textContent).toContain('Enter a name');
+    expect(describedBy(element, '#account-name')).toBe('account-name-error');
+    expect(describedBy(element, '#account-currency')).toBeNull();
   });
 
   it('refuses a currency that is not three letters', async () => {
@@ -205,6 +210,8 @@ describe('AccountsPage actions', () => {
 
     expect(create).not.toHaveBeenCalled();
     expect(q(element, 'currency-error')).not.toBeNull();
+    expect(describedBy(element, '#account-currency')).toBe('account-currency-error');
+    expect(describedBy(element, '#account-name')).toBeNull();
   });
 
   it('lets an administrator rename an account and deactivate it', async () => {
