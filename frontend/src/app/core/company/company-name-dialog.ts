@@ -10,11 +10,12 @@ import {
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { FocusTrap } from '../../shared/ui/focus-trap';
 
 /** Asks for the company's name. Presentation only: it emits what to save. */
 @Component({
   selector: 'app-company-name-dialog',
-  imports: [ReactiveFormsModule, TranslocoPipe],
+  imports: [ReactiveFormsModule, TranslocoPipe, FocusTrap],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown.escape)': 'closed.emit()' },
   template: `
@@ -30,6 +31,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
         class="relative w-full max-w-md space-y-5 rounded-3xl bg-white p-6 shadow-lift"
         role="dialog"
         aria-modal="true"
+        appFocusTrap
         aria-labelledby="company-name-title"
         [formGroup]="form"
         (ngSubmit)="submit()"

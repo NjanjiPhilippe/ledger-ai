@@ -17,6 +17,7 @@ import {
   CreateAccountRequest,
   UpdateAccountRequest,
 } from '../../../core/api/api-types';
+import { FocusTrap } from '../../../shared/ui/focus-trap';
 import { AppIcon } from '../../../shared/ui/icon';
 
 export const ACCOUNT_TYPES: readonly AccountType[] = [
@@ -33,7 +34,7 @@ export const ACCOUNT_TYPES: readonly AccountType[] = [
  */
 @Component({
   selector: 'app-account-form-dialog',
-  imports: [ReactiveFormsModule, TranslocoPipe, AppIcon],
+  imports: [ReactiveFormsModule, TranslocoPipe, AppIcon, FocusTrap],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown.escape)': 'closed.emit()' },
   template: `
@@ -49,6 +50,7 @@ export const ACCOUNT_TYPES: readonly AccountType[] = [
         class="relative w-full max-w-md space-y-5 rounded-3xl bg-white p-6 shadow-lift"
         role="dialog"
         aria-modal="true"
+        appFocusTrap
         aria-labelledby="account-form-title"
         [formGroup]="form"
         (ngSubmit)="submit()"
