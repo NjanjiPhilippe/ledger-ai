@@ -4,7 +4,7 @@ import { provideLocationMocks } from '@angular/common/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { translocoTesting } from '../../../testing/transloco';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
 import { CompanyService } from '../company/company.service';
 import { AppConfigService } from '../config/app-config';
@@ -138,6 +138,39 @@ describe('Shell', () => {
 
     expect(rename).not.toHaveBeenCalled();
     expect(element.querySelector('[data-testid="company-error"]')).not.toBeNull();
+    expect(element.querySelector('#company-name')?.getAttribute('aria-describedby')).toBe(
+      'company-name-error',
+    );
+  });
+
+  it('opens the dialog on the current name, with no error announced', async () => {
+    const { fixture, element } = await render(['admin'], 'Acme');
+    await click(fixture, element, 'company-edit');
+    const input = element.querySelector('#company-name') as HTMLInputElement;
+
+    expect(input.value).toBe('Acme');
+    expect(input.hasAttribute('aria-describedby')).toBe(false);
+  });
+
+  it('keeps what was typed after a failed save, and lets the administrator try again', async () => {
+    const { fixture, element } = await render(['admin'], 'Acme');
+    const answer = new Subject<never>();
+    rename.mockReturnValue(answer);
+    await click(fixture, element, 'company-edit');
+    const input = element.querySelector('#company-name') as HTMLInputElement;
+    const save = element.querySelector('[data-testid="company-save"]') as HTMLButtonElement;
+    input.value = 'Acme SARL';
+    input.dispatchEvent(new Event('input'));
+    await click(fixture, element, 'company-save');
+    expect(save.disabled).toBe(true);
+
+    answer.error(new Error('refused'));
+    await fixture.whenStable();
+    expect(save.disabled).toBe(false);
+    expect(input.value).toBe('Acme SARL');
+
+    await click(fixture, element, 'company-save');
+    expect(rename.mock.calls).toEqual([['Acme SARL'], ['Acme SARL']]);
   });
 
   it('opens and closes the menu on small screens', async () => {
