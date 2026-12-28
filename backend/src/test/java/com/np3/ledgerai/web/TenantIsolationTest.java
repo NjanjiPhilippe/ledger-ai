@@ -150,6 +150,14 @@ class TenantIsolationTest {
         as(nobody, get("/api/v1/me")).andExpect(status().isForbidden());
         as(nobody, get("/api/v1/accounts")).andExpect(status().isForbidden());
         as(nobody, get("/api/v1/reports/trial-balance")).andExpect(status().isForbidden());
+        as(nobody, post("/api/v1/advisor/analyze-ledger")).andExpect(status().isForbidden());
+        as(nobody, post("/api/v1/admin/projections/balances/rebuild")).andExpect(status().isForbidden());
+
+        // Same bodies as an accepted request: an invalid one would answer 400 before the company is checked.
+        analyze(owner).andExpect(status().isOk());
+        analyze(nobody).andExpect(status().isForbidden());
+        name(nobody, "Acme").andExpect(status().isForbidden());
+        requestAccount(nobody, "Cash", "ASSET").andExpect(status().isForbidden());
     }
 
     private ResultActions as(RequestPostProcessor user, MockHttpServletRequestBuilder request) throws Exception {
@@ -161,15 +169,25 @@ class TenantIsolationTest {
                 .content("{\"name\":\"%s\"}".formatted(name)));
     }
 
+    private ResultActions analyze(RequestPostProcessor user) throws Exception {
+        return as(user, post("/api/v1/advisor/analyze").contentType(MediaType.APPLICATION_JSON).content("""
+                {"currencyCode":"XAF","totalDebits":"1000","totalCredits":"1000","balances":[
+                  {"accountId":"%s","accountName":"Cash","accountType":"ASSET","balance":"1000"}]}"""
+                .formatted(UUID.randomUUID())));
+    }
+
     private Object balanceLines(RequestPostProcessor user) throws Exception {
         return JsonPath.read(as(user, get("/api/v1/reports/trial-balance")).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString(), "$.lines");
     }
 
     private String createAccount(RequestPostProcessor user, String name, String type) throws Exception {
-        return id(as(user, post("/api/v1/accounts").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"name\":\"%s\",\"type\":\"%s\",\"currencyCode\":\"XAF\"}".formatted(name, type)))
-                .andExpect(status().isCreated()));
+        return id(requestAccount(user, name, type).andExpect(status().isCreated()));
+    }
+
+    private ResultActions requestAccount(RequestPostProcessor user, String name, String type) throws Exception {
+        return as(user, post("/api/v1/accounts").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"%s\",\"type\":\"%s\",\"currencyCode\":\"XAF\"}".formatted(name, type)));
     }
 
     private ResultActions record(RequestPostProcessor user, String debited, String credited) throws Exception {
