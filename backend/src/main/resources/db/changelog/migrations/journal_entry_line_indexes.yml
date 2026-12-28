@@ -1,0 +1,19 @@
+databaseChangeLog:
+  # PostgreSQL does not index foreign keys by itself. Lines are read by entry (every time an entry is loaded) and by
+  # account (balances, entries of an account): without an index, each of those reads scans every company's lines.
+  - changeSet:
+      id: 20261228-01-journal-entry-line-indexes
+      author: np3
+      changes:
+        - createIndex:
+            indexName: idx_journal_entry_line_entry
+            tableName: journal_entry_line
+            columns:
+              - column:
+                  name: journal_entry_id
+        - createIndex:
+            indexName: idx_journal_entry_line_account
+            tableName: journal_entry_line
+            columns:
+              - column:
+                  name: account_id
