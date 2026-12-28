@@ -84,7 +84,8 @@ class OpenApiContractTest {
         @SuppressWarnings("unchecked")
         Map<String, Object> document = (Map<String, Object>) sorted(objectMapper.readValue(raw, Object.class));
         document.remove("servers"); // depends on the host the document was requested from
-        return objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(document) + "\n";
+        // The pretty printer uses the line separator of the machine, the committed file always LF (.gitattributes).
+        return objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(document).replace("\r\n", "\n") + "\n";
     }
 
     @SuppressWarnings("unchecked")
