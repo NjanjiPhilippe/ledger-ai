@@ -41,7 +41,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * <p>
  * H2 has no PL/pgSQL, so this test only runs when a PostgreSQL is provided through the environment:
  * <pre>
- * LEDGERAI_TEST_POSTGRES_URL=jdbc:postgresql://localhost:5432/ledgerai_test
+ * LEDGERAI_TEST_POSTGRES_URL=jdbc:postgresql://localhost:5433/ledgerai_test
  * LEDGERAI_TEST_POSTGRES_USER=ledgerai        (default: ledgerai)
  * LEDGERAI_TEST_POSTGRES_PASSWORD=ledgerai    (default: ledgerai)
  * </pre>
