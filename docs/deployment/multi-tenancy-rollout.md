@@ -94,7 +94,7 @@ UNION ALL SELECT 'balance_projection', tenant_id, count(*) FROM balance_projecti
 Start one instance and wait for `/actuator/health` to answer `UP`: Liquibase migrates before the application accepts
 requests. It gives each journal line the tenant of its entry, adds the keys that keep companies apart, creates the
 `company` table, indexes the journal lines and drops `app_user_profile`, which nothing used. If that last table holds
-rows it is kept, and Liquibase logs a warning.
+rows it is kept; the `prod` profile hides the log line that says so, so step 7 checks it.
 
 Each changeset runs in its own transaction. If one fails, the application does not start: read the cause in the log. Fix it
 and start again, which resumes at that changeset, or go back.
@@ -108,6 +108,8 @@ In the database:
 SELECT tenant_id, count(*) FROM journal_entry_line GROUP BY tenant_id;
 -- Must be 'O' (enabled): the migration disabled this trigger for one statement.
 SELECT tgenabled FROM pg_trigger WHERE tgname = 'trg_journal_entry_line_append_only';
+-- Normally empty. A name means the unused table held rows and was kept: look at them, then drop it by hand.
+SELECT to_regclass('app_user_profile');
 ```
 
 In the application:
