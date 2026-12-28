@@ -68,4 +68,5 @@ reach the company management endpoints, and those only: they do not read any com
 - A user moved to another company keeps the old one until their access token expires (5 minutes in the shipped realm).
 - A mistyped but valid UUID opens a new, empty set of books instead of failing.
 - An accountant working for several companies needs one user per company.
-- Existing deployments must lock `tenant_id` in Keycloak and check its values **before** this version is deployed.
+- Existing deployments must lock `tenant_id` in Keycloak and check its values **before** this version is deployed: see the
+  [rollout guide](../deployment/multi-tenancy-rollout.md).
