@@ -92,6 +92,29 @@ class TenantUpgradePostgresTest {
                 .contains("idx_journal_entry_line_entry", "idx_journal_entry_line_account");
     }
 
+    @Test
+    void theUnusedProfileTableIsDroppedWhenItIsEmpty() throws Exception {
+        assertThat(profileTableExists()).isTrue();
+
+        upgrade();
+
+        assertThat(profileTableExists()).isFalse();
+    }
+
+    @Test
+    void theUnusedProfileTableIsKeptWhenItHoldsRows() throws Exception {
+        jdbc.update("INSERT INTO app_user_profile (keycloak_subject_id) VALUES ('somebody')");
+
+        upgrade();
+
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM app_user_profile", Integer.class)).isEqualTo(1);
+    }
+
+    private boolean profileTableExists() {
+        return !jdbc.queryForList("SELECT 1 FROM pg_tables WHERE schemaname = ? AND tablename = 'app_user_profile'",
+                schema).isEmpty();
+    }
+
     private void upgrade() throws Exception {
         liquibase.update(new Contexts(), new LabelExpression());
         connection.setAutoCommit(true);

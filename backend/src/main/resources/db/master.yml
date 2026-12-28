@@ -15,3 +15,5 @@ databaseChangeLog:
       file: db/changelog/migrations/company.yml
   - include:
       file: db/changelog/migrations/journal_entry_line_indexes.yml
+  - include:
+      file: db/changelog/migrations/drop_app_user_profile.yml

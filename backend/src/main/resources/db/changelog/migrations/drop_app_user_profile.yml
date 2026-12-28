@@ -1,0 +1,47 @@
+databaseChangeLog:
+  # A second record of a user's company, which nothing read or wrote: the company comes from the access token
+  # (docs/adr/0004-multi-tenancy.md). A table that holds rows all the same is kept, for somebody to look at.
+  - changeSet:
+      id: 20261228-02-drop-app-user-profile
+      author: np3
+      preConditions:
+        - onFail: MARK_RAN
+        - onFailMessage: "app_user_profile is not empty: the table is kept. Nothing uses it; look at its rows, then drop it by hand."
+        - sqlCheck:
+            expectedResult: 0
+            sql: SELECT count(*) FROM app_user_profile
+      changes:
+        - dropTable:
+            tableName: app_user_profile
+      rollback:
+        - createTable:
+            tableName: app_user_profile
+            columns:
+              - column:
+                  name: keycloak_subject_id
+                  type: varchar(36)
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_app_user_profile
+              - column:
+                  name: display_name
+                  type: varchar(255)
+              - column:
+                  name: company_id
+                  type: varchar(64)
+              - column:
+                  name: role_in_company
+                  type: varchar(64)
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  defaultValueComputed: now()
+                  constraints:
+                    nullable: false
+        - createIndex:
+            indexName: ix_app_user_profile_company_id
+            tableName: app_user_profile
+            columns:
+              - column:
+                  name: company_id
