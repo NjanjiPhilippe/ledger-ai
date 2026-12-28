@@ -19,13 +19,19 @@ pipeline {
       parallel {
         stage('Backend') {
           steps {
-            dir('backend') {
-              // Unit, slice, architecture (ArchUnit) and security tests; H2, no Docker needed.
-              sh './mvnw -B -ntp verify'
-            }
+            // Most tests run on H2; the PostgreSQL ones need this database, new for each build.
+            sh '''
+              LEDGERAI_TEST_POSTGRES_URL=$(sh jenkins/test-postgres.sh start)
+              export LEDGERAI_TEST_POSTGRES_URL
+              cd backend
+              ./mvnw -B -ntp verify
+            '''
           }
           post {
-            always { junit allowEmptyResults: true, testResults: 'backend/target/surefire-reports/*.xml' }
+            always {
+              sh 'sh jenkins/test-postgres.sh stop'
+              junit allowEmptyResults: true, testResults: 'backend/target/surefire-reports/*.xml'
+            }
           }
         }
         stage('Frontend') {
