@@ -12,7 +12,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     services:
-      # A real PostgreSQL for JournalImmutabilityPostgresTest (the other tests run on H2).
+      # A real PostgreSQL for the *PostgresTest classes (the other tests run on H2).
       postgres:
         image: postgres:16-alpine
         env:
@@ -37,8 +37,8 @@ jobs:
           java-version: "21"
           cache: maven
           cache-dependency-path: backend/pom.xml
-      # Unit, slice, architecture (ArchUnit) and security tests run on H2; the database immutability test runs on
-      # the PostgreSQL service above.
+      # Unit, slice, architecture (ArchUnit) and security tests run on H2; the journal immutability, tenant
+      # integrity and tenant upgrade tests run on the PostgreSQL service above.
       - run: ./mvnw -B -ntp verify
         env:
           LEDGERAI_TEST_POSTGRES_URL: jdbc:postgresql://localhost:5432/ledgerai_test

@@ -252,17 +252,17 @@ cd backend
 
 Unit tests per layer (domain, use cases, adapters, mappers, controllers), a framework-free scenario test
 (post then reverse nets every account to zero), architecture rules (ArchUnit) and a consistency test for the
-shipped Keycloak realm. Persistence tests use H2, except `TenantIntegrityPostgresTest` (no reference between two companies) and
-`JournalImmutabilityPostgresTest`: it proves on a real
-PostgreSQL that the ledger cannot be rewritten from SQL (triggers in `journal_immutability.yml`), and both are skipped
-unless `LEDGERAI_TEST_POSTGRES_URL` is set. CI provides a PostgreSQL service for them. Locally:
+shipped Keycloak realm. Persistence tests use H2, except `TenantIntegrityPostgresTest` (no reference between two companies),
+`TenantUpgradePostgresTest` (existing books get their company) and `JournalImmutabilityPostgresTest`: it proves on a real
+PostgreSQL that the ledger cannot be rewritten from SQL (triggers in `journal_immutability.yml`). All three are skipped
+unless `LEDGERAI_TEST_POSTGRES_URL` is set. CI and Jenkins provide a PostgreSQL for them. Locally:
 
 ```bash
 docker compose up -d postgres
 docker exec ledgerai-postgres createdb -U ledgerai ledgerai_test
 cd backend
-LEDGERAI_TEST_POSTGRES_URL=jdbc:postgresql://localhost:5432/ledgerai_test ./mvnw test
-# PowerShell: $env:LEDGERAI_TEST_POSTGRES_URL = "jdbc:postgresql://localhost:5432/ledgerai_test"; ./mvnw test
+LEDGERAI_TEST_POSTGRES_URL=jdbc:postgresql://localhost:5433/ledgerai_test ./mvnw test
+# PowerShell: $env:LEDGERAI_TEST_POSTGRES_URL = "jdbc:postgresql://localhost:5433/ledgerai_test"; ./mvnw test
 ```
 
 ## Troubleshooting
@@ -291,7 +291,7 @@ Documented rather than hidden, and the source of the next episodes:
 - **Single currency per ledger in reports.** The trial balance takes its currency from the first account.
 - **AI advisor**: no HTTP timeouts or retries, the model computes figures itself, and results are not stored.
 - **Tests**: persistence tests (including the concurrency test) run on H2 while production uses PostgreSQL; only
-  the database immutability and tenant integrity tests run on a real PostgreSQL (see Tests). Testcontainers is planned.
+  the database immutability, tenant integrity and tenant upgrade tests run on a real PostgreSQL (see Tests). Testcontainers is planned.
 - **Database guard.** PostgreSQL refuses any UPDATE or DELETE on journal lines, any DELETE on journal entries, and
   any change to an entry other than the DRAFT → POSTED → REVERSED status moves. It does not yet refuse an INSERT
   of an extra line into an already posted entry (a deferred check that debits equal credits per entry would close
