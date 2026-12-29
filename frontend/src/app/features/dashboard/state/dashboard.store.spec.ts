@@ -100,13 +100,13 @@ describe('DashboardStore', () => {
       of(period.from ? TRIAL_BALANCE : position),
     );
 
-    store.setPeriod({ from: '2026-09-01T00:00:00Z', to: '2026-09-30T23:59:59Z' });
+    store.setPeriod({ from: '2026-09-01T00:00:00Z', to: '2026-09-30T23:59:59.999999Z' });
 
     expect(api.trialBalance).toHaveBeenCalledWith({
       from: '2026-09-01T00:00:00Z',
-      to: '2026-09-30T23:59:59Z',
+      to: '2026-09-30T23:59:59.999999Z',
     });
-    expect(api.trialBalance).toHaveBeenCalledWith({ to: '2026-09-30T23:59:59Z' });
+    expect(api.trialBalance).toHaveBeenCalledWith({ to: '2026-09-30T23:59:59.999999Z' });
     expect(store.figures()?.assets).toBe('9000000.00');
   });
 

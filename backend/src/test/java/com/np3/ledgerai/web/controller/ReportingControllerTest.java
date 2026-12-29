@@ -84,13 +84,13 @@ class ReportingControllerTest {
     @Test
     void trialBalancePassesThePeriodToTheQuery() throws Exception {
         Instant from = Instant.parse("2026-09-01T00:00:00Z");
-        Instant to = Instant.parse("2026-09-30T23:59:59Z");
+        Instant to = Instant.parse("2026-09-30T23:59:59.999999Z");
         when(getTrialBalanceQuery.execute(from, to)).thenReturn(new TrialBalance(Instant.now(), XAF, List.of(),
                 Money.of(BigDecimal.ZERO, XAF), Money.of(BigDecimal.ZERO, XAF)));
 
         mockMvc.perform(get("/api/v1/reports/trial-balance")
                         .param("from", "2026-09-01T00:00:00Z")
-                        .param("to", "2026-09-30T23:59:59Z"))
+                        .param("to", "2026-09-30T23:59:59.999999Z"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.lines").isEmpty());
     }

@@ -253,9 +253,10 @@ cd backend
 Unit tests per layer (domain, use cases, adapters, mappers, controllers), a framework-free scenario test
 (post then reverse nets every account to zero), architecture rules (ArchUnit) and a consistency test for the
 shipped Keycloak realm. Persistence tests use H2, except `TenantIntegrityPostgresTest` (no reference between two companies),
-`TenantUpgradePostgresTest` (existing books get their company) and `JournalImmutabilityPostgresTest`: it proves on a real
-PostgreSQL that the ledger cannot be rewritten from SQL (triggers in `journal_immutability.yml`). All three are skipped
-unless `LEDGERAI_TEST_POSTGRES_URL` is set. CI and Jenkins provide a PostgreSQL for them. Locally:
+`TenantUpgradePostgresTest` (existing books get their company), `JournalEntrySpecificationsPostgresTest` (period bounds, to
+the microsecond) and `JournalImmutabilityPostgresTest`: it proves on a real PostgreSQL that the ledger cannot be rewritten
+from SQL (triggers in `journal_immutability.yml`). All four are skipped unless
+`LEDGERAI_TEST_POSTGRES_URL` is set. CI and Jenkins provide a PostgreSQL for them. Locally:
 
 ```bash
 docker compose up -d postgres

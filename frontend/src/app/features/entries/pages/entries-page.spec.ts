@@ -6,6 +6,7 @@ import { ACCOUNTS, DRAFT_ENTRY, ENTRIES, ENTRY } from '../../../../testing/ledge
 import { translocoTesting } from '../../../../testing/transloco';
 import { AuthService } from '../../../core/auth/auth.service';
 import { LanguageService } from '../../../core/i18n/language.service';
+import { endOfDay, startOfDay } from '../../../shared/period/period';
 import { EntriesApi } from '../data-access/entries.api';
 import { EntriesPage } from './entries-page';
 
@@ -112,10 +113,12 @@ describe('EntriesPage', () => {
     expect(api.list).toHaveBeenLastCalledWith(0, 20, {
       status: 'POSTED',
       createdFrom: '2026-10-01T00:00:00Z',
-      createdTo: '2026-10-31T23:59:59Z',
+      createdTo: '2026-10-31T23:59:59.999999Z',
     });
 
     await fixture.whenStable();
+    expect(from.value).toBe('2026-10-01');
+    expect(to.value).toBe('2026-10-31');
     q(element, 'clear-filters')?.click();
     expect(api.list).toHaveBeenLastCalledWith(0, 20, {});
   });
@@ -154,6 +157,20 @@ describe('EntriesPage', () => {
       accountId: ACCOUNTS.content[0].id,
       createdFrom: '2026-09-01T00:00:00Z',
     });
+  });
+
+  it('shows the days of a period given in the address, and keeps its exact bounds', async () => {
+    const { element } = await open(['viewer'], {
+      createdFrom: startOfDay('2026-09-01'),
+      createdTo: endOfDay('2026-09-30'),
+    });
+
+    expect(api.list).toHaveBeenCalledWith(0, 20, {
+      createdFrom: '2026-09-01T00:00:00Z',
+      createdTo: '2026-09-30T23:59:59.999999Z',
+    });
+    expect((q(element, 'from-filter') as HTMLInputElement).value).toBe('2026-09-01');
+    expect((q(element, 'to-filter') as HTMLInputElement).value).toBe('2026-09-30');
   });
 
   it('searches the descriptions after a pause in typing', async () => {

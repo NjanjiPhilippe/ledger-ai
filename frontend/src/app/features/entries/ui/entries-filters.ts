@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { AccountResponse, EntryFilters, JournalEntryStatus } from '../../../core/api/api-types';
+import { endOfDay, startOfDay } from '../../../shared/period/period';
 import { AppIcon } from '../../../shared/ui/icon';
 
 const STATUSES: readonly JournalEntryStatus[] = ['DRAFT', 'POSTED', 'REVERSED'];
@@ -150,10 +151,10 @@ export class EntriesFilters {
   }
 
   protected fromChange(date: string): void {
-    this.filterChange.emit({ createdFrom: date ? `${date}T00:00:00Z` : undefined });
+    this.filterChange.emit({ createdFrom: date ? startOfDay(date) : undefined });
   }
 
   protected toChange(date: string): void {
-    this.filterChange.emit({ createdTo: date ? `${date}T23:59:59Z` : undefined });
+    this.filterChange.emit({ createdTo: date ? endOfDay(date) : undefined });
   }
 }

@@ -10,6 +10,8 @@ import com.np3.ledgerai.infrastructure.persistence.repository.AccountJpaReposito
 import com.np3.ledgerai.infrastructure.persistence.repository.JournalEntryJpaRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 
@@ -136,6 +138,37 @@ class JournalEntrySpecificationsTest {
 
         assertThat(rows).hasSize(2).allSatisfy(row ->
                 assertThat(row.getTotal()).isEqualByComparingTo(BigDecimal.valueOf(200)));
+    }
+
+    /**
+     * The bounds the frontend sends for whole days (period.ts): the last microsecond of a day, then the next midnight.
+     * The last entry is finer than the column: it is stored rounded, and must be found once all the same.
+     */
+    @ParameterizedTest
+    @CsvSource({
+            "2026-09-30T23:59:59Z,           1, 0",
+            "2026-09-30T23:59:59.500Z,       1, 0",
+            "2026-09-30T23:59:59.999999Z,    1, 0",
+            "2026-10-01T00:00:00Z,           0, 1",
+            "2026-09-30T23:59:59.999999700Z, 0, 1"})
+    void anEntryAroundMidnightIsInExactlyOneOfTwoConsecutivePeriods(Instant at, int inSeptember, int inOctober) {
+        Instant septemberStart = Instant.parse("2026-09-01T00:00:00Z");
+        Instant septemberEnd = Instant.parse("2026-09-30T23:59:59.999999Z");
+        Instant octoberStart = Instant.parse("2026-10-01T00:00:00Z");
+        Instant octoberEnd = Instant.parse("2026-10-31T23:59:59.999999Z");
+        UUID tenant = UUID.randomUUID();
+        repository.saveAndFlush(posted(tenant, persistAccount(tenant), at));
+
+        // Trial balance, by posting date: one row per side of the entry.
+        assertThat(repository.sumPostedLinesGroupedByAccountAndEntryTypeBetween(tenant, septemberStart, septemberEnd))
+                .hasSize(2 * inSeptember);
+        assertThat(repository.sumPostedLinesGroupedByAccountAndEntryTypeBetween(tenant, octoberStart, octoberEnd))
+                .hasSize(2 * inOctober);
+        // Entries list, by creation date.
+        assertThat(repository.findAll(
+                hasTenant(tenant).and(createdFrom(septemberStart)).and(createdTo(septemberEnd)))).hasSize(inSeptember);
+        assertThat(repository.findAll(
+                hasTenant(tenant).and(createdFrom(octoberStart)).and(createdTo(octoberEnd)))).hasSize(inOctober);
     }
 
     private static JournalEntryEntity posted(UUID tenantId, UUID accountId, Instant postedAt) {
