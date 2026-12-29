@@ -102,6 +102,34 @@ describe('EntriesListStore', () => {
     expect(store.entries()).toEqual([DRAFT_ENTRY]);
   });
 
+  it('keeps the answer to the last filter when an older one arrives after it', () => {
+    const older = new Subject<PagedJournalEntries>();
+    const newer = new Subject<PagedJournalEntries>();
+    api.list.mockReturnValueOnce(older).mockReturnValueOnce(newer);
+
+    store.filter({ status: 'POSTED' });
+    store.filter({ status: 'DRAFT' });
+    newer.next(page([DRAFT_ENTRY]));
+    older.next(page([ENTRY]));
+
+    expect(store.entries()).toEqual([DRAFT_ENTRY]);
+    expect(store.status()).toBe('loaded');
+  });
+
+  it('is not put in error by an older request that fails late', () => {
+    const older = new Subject<PagedJournalEntries>();
+    const newer = new Subject<PagedJournalEntries>();
+    api.list.mockReturnValueOnce(older).mockReturnValueOnce(newer);
+
+    store.filter({ status: 'POSTED' });
+    store.filter({ status: 'DRAFT' });
+    newer.next(page([DRAFT_ENTRY]));
+    older.error(new Error('timeout'));
+
+    expect(store.entries()).toEqual([DRAFT_ENTRY]);
+    expect(store.status()).toBe('loaded');
+  });
+
   it('goes to the error state and retries the same page', () => {
     api.list.mockReturnValueOnce(throwError(() => new Error('boom')));
     store.load(2);
