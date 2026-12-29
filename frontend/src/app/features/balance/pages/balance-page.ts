@@ -146,7 +146,7 @@ import { BalanceTable } from '../ui/balance-table';
                   />
                   <input
                     type="search"
-                    class="min-h-11 w-full rounded-full border border-silver bg-white py-2.5 pl-10 pr-4 text-sm focus:border-sky focus:outline-none focus:ring-2 focus:ring-sky"
+                    class="min-h-11 w-full rounded-full border border-silver bg-white py-2.5 pl-10 pr-4 text-sm focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus"
                     [attr.aria-label]="'accounts.filters.search' | transloco"
                     [placeholder]="'accounts.filters.search' | transloco"
                     [value]="store.search()"

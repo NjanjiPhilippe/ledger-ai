@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, signal, WritableSignal } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 import {
   AccountType,
   PagedAccounts,
@@ -35,6 +35,8 @@ const ACCOUNTS_SHOWN = 100;
 @Injectable()
 export class DashboardStore {
   private readonly api = inject(DashboardApi);
+  /** The last request of each section. */
+  private readonly requests = new Map<unknown, Subscription>();
 
   /** The period the figures cover; empty means the whole ledger. */
   readonly period = signal<Period>({});
@@ -112,10 +114,15 @@ export class DashboardStore {
   }
 
   private fetch<T>(source: Observable<T>, target: WritableSignal<Loadable<T>>): void {
+    // Only the last request counts: a slower, older answer or failure must not replace it.
+    this.requests.get(target)?.unsubscribe();
     target.set(LOADING);
-    source.subscribe({
-      next: (data) => target.set({ status: 'loaded', data }),
-      error: () => target.set({ status: 'error', data: null }),
-    });
+    this.requests.set(
+      target,
+      source.subscribe({
+        next: (data) => target.set({ status: 'loaded', data }),
+        error: () => target.set({ status: 'error', data: null }),
+      }),
+    );
   }
 }

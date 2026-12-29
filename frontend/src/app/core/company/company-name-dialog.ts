@@ -51,7 +51,7 @@ import { FocusTrap } from '../../shared/ui/focus-trap';
             formControlName="name"
             maxlength="120"
             autocomplete="organization"
-            class="w-full rounded-lg border border-silver bg-white px-3.5 py-2.5 focus:border-sky focus:outline-none focus:ring-2 focus:ring-sky"
+            class="w-full rounded-lg border border-silver bg-white px-3.5 py-2.5 focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus"
             [attr.aria-invalid]="showError()"
             [attr.aria-describedby]="showError() ? 'company-name-error' : null"
           />

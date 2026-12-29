@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { AccountResponse, EntryFilters, JournalEntryStatus } from '../../../core/api/api-types';
+import { endOfDay, startOfDay } from '../../../shared/period/period';
 import { AppIcon } from '../../../shared/ui/icon';
 
 const STATUSES: readonly JournalEntryStatus[] = ['DRAFT', 'POSTED', 'REVERSED'];
@@ -27,7 +28,7 @@ const STATUSES: readonly JournalEntryStatus[] = ['DRAFT', 'POSTED', 'REVERSED'];
         />
         <input
           type="search"
-          class="min-h-11 w-full rounded-full border border-silver bg-white py-2.5 pl-10 pr-4 text-sm focus:border-sky focus:outline-none focus:ring-2 focus:ring-sky"
+          class="min-h-11 w-full rounded-full border border-silver bg-white py-2.5 pl-10 pr-4 text-sm focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus"
           [value]="filters().text ?? ''"
           [attr.aria-label]="'entries.filters.search' | transloco"
           [placeholder]="'entries.filters.search' | transloco"
@@ -41,7 +42,7 @@ const STATUSES: readonly JournalEntryStatus[] = ['DRAFT', 'POSTED', 'REVERSED'];
         </label>
         <select
           id="entries-account"
-          class="min-h-11 max-w-56 rounded-full border border-silver bg-white px-4 py-2.5 text-sm focus:border-sky focus:outline-none focus:ring-2 focus:ring-sky"
+          class="min-h-11 max-w-56 rounded-full border border-silver bg-white px-4 py-2.5 text-sm focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus"
           (change)="accountChange($any($event.target).value)"
           data-testid="account-filter"
         >
@@ -61,7 +62,7 @@ const STATUSES: readonly JournalEntryStatus[] = ['DRAFT', 'POSTED', 'REVERSED'];
         </label>
         <select
           id="entries-status"
-          class="min-h-11 rounded-full border border-silver bg-white px-4 py-2.5 text-sm focus:border-sky focus:outline-none focus:ring-2 focus:ring-sky"
+          class="min-h-11 rounded-full border border-silver bg-white px-4 py-2.5 text-sm focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus"
           (change)="statusChange($any($event.target).value)"
           data-testid="status-filter"
         >
@@ -82,7 +83,7 @@ const STATUSES: readonly JournalEntryStatus[] = ['DRAFT', 'POSTED', 'REVERSED'];
         <input
           id="entries-from"
           type="date"
-          class="min-h-11 rounded-full border border-silver bg-white px-4 py-2 text-sm focus:border-sky focus:outline-none focus:ring-2 focus:ring-sky"
+          class="min-h-11 rounded-full border border-silver bg-white px-4 py-2 text-sm focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus"
           [value]="day(filters().createdFrom)"
           (change)="fromChange($any($event.target).value)"
           data-testid="from-filter"
@@ -95,7 +96,7 @@ const STATUSES: readonly JournalEntryStatus[] = ['DRAFT', 'POSTED', 'REVERSED'];
         <input
           id="entries-to"
           type="date"
-          class="min-h-11 rounded-full border border-silver bg-white px-4 py-2 text-sm focus:border-sky focus:outline-none focus:ring-2 focus:ring-sky"
+          class="min-h-11 rounded-full border border-silver bg-white px-4 py-2 text-sm focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus"
           [value]="day(filters().createdTo)"
           (change)="toChange($any($event.target).value)"
           data-testid="to-filter"
@@ -150,10 +151,10 @@ export class EntriesFilters {
   }
 
   protected fromChange(date: string): void {
-    this.filterChange.emit({ createdFrom: date ? `${date}T00:00:00Z` : undefined });
+    this.filterChange.emit({ createdFrom: date ? startOfDay(date) : undefined });
   }
 
   protected toChange(date: string): void {
-    this.filterChange.emit({ createdTo: date ? `${date}T23:59:59Z` : undefined });
+    this.filterChange.emit({ createdTo: date ? endOfDay(date) : undefined });
   }
 }

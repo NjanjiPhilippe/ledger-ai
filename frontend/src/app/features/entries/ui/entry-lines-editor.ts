@@ -40,7 +40,7 @@ export interface LineChange {
             </label>
             <select
               [id]="'account-' + line.id"
-              class="w-full rounded-lg border bg-white px-3 py-2.5 focus:border-sky focus:outline-none focus:ring-2 focus:ring-sky"
+              class="w-full rounded-lg border bg-white px-3 py-2.5 focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus"
               [class]="
                 showIssues() && issues().get(line.id)?.account ? 'border-negative' : 'border-silver'
               "
@@ -73,8 +73,12 @@ export interface LineChange {
             @for (side of sides; track side) {
               <button
                 type="button"
-                class="min-h-11 px-3 py-2.5"
-                [class]="line.side === side ? 'bg-azure text-white' : 'text-graphite hover:bg-fog'"
+                class="min-h-11 px-3 py-2.5 focus-visible:-outline-offset-4"
+                [class]="
+                  line.side === side
+                    ? 'bg-azure text-white focus-visible:outline-white'
+                    : 'text-graphite hover:bg-fog'
+                "
                 [attr.aria-pressed]="line.side === side"
                 (click)="lineChange.emit({ id: line.id, patch: { side } })"
                 [attr.data-testid]="'side-' + side.toLowerCase()"
@@ -94,7 +98,7 @@ export interface LineChange {
               inputmode="decimal"
               autocomplete="off"
               placeholder="0"
-              class="w-full rounded-lg border bg-white px-3 py-2.5 text-right tabular-nums focus:border-sky focus:outline-none focus:ring-2 focus:ring-sky"
+              class="w-full rounded-lg border bg-white px-3 py-2.5 text-right tabular-nums focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus"
               [class]="
                 showIssues() && issues().get(line.id)?.amount ? 'border-negative' : 'border-silver'
               "
@@ -128,7 +132,7 @@ export interface LineChange {
     <div class="mt-3 flex justify-end gap-2">
       <button
         type="button"
-        class="group relative flex size-12 items-center justify-center rounded-xl bg-fog text-azure hover:bg-neutral-soft focus-visible:outline-2 focus-visible:outline-sky"
+        class="group relative flex size-12 items-center justify-center rounded-xl bg-fog text-azure hover:bg-neutral-soft focus-visible:outline-2 focus-visible:outline-focus"
         [attr.aria-label]="'entry.addDebit' | transloco"
         (click)="add.emit('DEBIT')"
         data-testid="add-debit"
@@ -142,7 +146,7 @@ export interface LineChange {
       </button>
       <button
         type="button"
-        class="group relative flex size-12 items-center justify-center rounded-xl bg-fog text-ink hover:bg-neutral-soft focus-visible:outline-2 focus-visible:outline-sky"
+        class="group relative flex size-12 items-center justify-center rounded-xl bg-fog text-ink hover:bg-neutral-soft focus-visible:outline-2 focus-visible:outline-focus"
         [attr.aria-label]="'entry.addCredit' | transloco"
         (click)="add.emit('CREDIT')"
         data-testid="add-credit"

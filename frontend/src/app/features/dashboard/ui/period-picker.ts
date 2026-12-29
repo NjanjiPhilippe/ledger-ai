@@ -40,7 +40,7 @@ import { Period, PERIOD_PRESETS, periodOf, PeriodPreset } from '../../../shared/
           <input
             id="period-from"
             type="date"
-            class="min-h-11 rounded-full border border-silver bg-white px-4 py-2 text-sm focus:border-sky focus:outline-none focus:ring-2 focus:ring-sky"
+            class="min-h-11 rounded-full border border-silver bg-white px-4 py-2 text-sm focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus"
             [value]="custom().from ?? ''"
             (change)="customChange({ from: $any($event.target).value || undefined })"
             data-testid="period-from"
@@ -53,7 +53,7 @@ import { Period, PERIOD_PRESETS, periodOf, PeriodPreset } from '../../../shared/
           <input
             id="period-to"
             type="date"
-            class="min-h-11 rounded-full border border-silver bg-white px-4 py-2 text-sm focus:border-sky focus:outline-none focus:ring-2 focus:ring-sky"
+            class="min-h-11 rounded-full border border-silver bg-white px-4 py-2 text-sm focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus"
             [value]="custom().to ?? ''"
             (change)="customChange({ to: $any($event.target).value || undefined })"
             data-testid="period-to"

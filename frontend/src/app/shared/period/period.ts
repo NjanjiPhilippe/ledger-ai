@@ -11,9 +11,12 @@ export interface Period {
   readonly to?: string;
 }
 
-/** "2026-09-01" to the first and last instant of that day. */
+/**
+ * "2026-09-01" to the first and last instant of that day. The API includes both bounds and PostgreSQL stores
+ * microseconds: a shorter fraction leaves a gap before the next day, a longer one is rounded up into it.
+ */
 export const startOfDay = (day: string) => `${day}T00:00:00Z`;
-export const endOfDay = (day: string) => `${day}T23:59:59Z`;
+export const endOfDay = (day: string) => `${day}T23:59:59.999999Z`;
 
 const day = (year: number, month: number, date: number) =>
   new Date(Date.UTC(year, month, date)).toISOString().slice(0, 10);

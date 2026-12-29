@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { Observable, tap } from 'rxjs';
+import { Observable, Subscription, tap } from 'rxjs';
 import {
   AccountFilters,
   AccountResponse,
@@ -22,6 +22,7 @@ export class AccountsStore {
   private readonly statusState = signal<LoadStatus>('idle');
   private readonly filtersState = signal<AccountFilters>({});
   private requested = 0;
+  private request?: Subscription;
 
   readonly status = this.statusState.asReadonly();
   readonly filters = this.filtersState.asReadonly();
@@ -39,21 +40,15 @@ export class AccountsStore {
   load(page = this.requested): void {
     this.requested = page;
     this.statusState.set('loading');
-    this.api.list(page, PAGE_SIZE, this.filtersState()).subscribe({
+    // Only the last request counts: a slower, older answer or failure must not replace it.
+    this.request?.unsubscribe();
+    this.request = this.api.list(page, PAGE_SIZE, this.filtersState()).subscribe({
       next: (result) => {
-        // A slower, older response must not overwrite the page the user asked for last.
-        if (page !== this.requested) {
-          return;
-        }
         this.pageState.set(result);
         this.statusState.set('loaded');
       },
       // The failure is already reported by the error interceptor (toast): the screen only offers a retry.
-      error: () => {
-        if (page === this.requested) {
-          this.statusState.set('error');
-        }
-      },
+      error: () => this.statusState.set('error'),
     });
   }
 

@@ -3,7 +3,8 @@
 /*
  * White plus three colours from one wheel (HSB): teal (hue 174) for navigation and links, amber (the teal hue minus the
  * golden angle 137.5, so 36.5, at 95% brightness) for the primary action and drafts, and a deep teal (same hue,
- * 27% brightness) for dark surfaces and text on amber. A light teal (31% saturation, 81% brightness) is the focus colour.
+ * 27% brightness) for dark surfaces and text on amber. A light teal (31% saturation, 81% brightness) borders information.
+ * Keyboard focus is the teal of the links (4.8:1 on white, where 3:1 is the minimum): the light teal is too pale (1.8:1).
  * Green = success and balanced, red = error and destructive.
  * Amber is too light for white text (2.4:1): the text on it is the deep teal (4.7:1).
  */
@@ -14,6 +15,7 @@
   --color-azure-deep: #006157;
   --color-pale: #dff7f5;
   --color-sky: #8fcfc8;
+  --color-focus: var(--color-azure);
   --color-accent: #f29300;
   --color-on-accent: #00453e;
   --color-accent-deep: #d98400;
@@ -33,6 +35,14 @@
   --font-display: 'Sora Variable', 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
   --shadow-card: 0 1px 3px rgb(0 69 62 / 0.06);
   --shadow-lift: 0 16px 36px rgb(0 69 62 / 0.18);
+}
+
+/* Every control, unless it styles its own focus. The gap keeps the outline apart from a fill of the same colour. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
 }
 
 h1,
@@ -58,10 +68,6 @@ h2 {
   &:disabled {
     cursor: default;
     opacity: 0.6;
-  }
-  &:focus-visible {
-    outline: 2px solid var(--color-sky);
-    outline-offset: 2px;
   }
 }
 

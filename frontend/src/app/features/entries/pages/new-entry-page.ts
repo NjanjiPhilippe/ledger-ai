@@ -66,7 +66,7 @@ import { EntryTotals } from '../ui/entry-totals';
                       type="text"
                       maxlength="200"
                       autocomplete="off"
-                      class="w-full rounded-lg border bg-white px-3.5 py-2.5 focus:border-sky focus:outline-none focus:ring-2 focus:ring-sky"
+                      class="w-full rounded-lg border bg-white px-3.5 py-2.5 focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus"
                       [class]="
                         store.submitted() && store.descriptionMissing()
                           ? 'border-negative'
@@ -88,7 +88,7 @@ import { EntryTotals } from '../ui/entry-totals';
                     </label>
                     <select
                       id="entry-currency"
-                      class="w-full rounded-lg border border-silver bg-white px-3 py-2.5 focus:border-sky focus:outline-none focus:ring-2 focus:ring-sky"
+                      class="w-full rounded-lg border border-silver bg-white px-3 py-2.5 focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus"
                       (change)="store.setCurrency($any($event.target).value)"
                     >
                       @for (currency of store.currencies(); track currency) {
