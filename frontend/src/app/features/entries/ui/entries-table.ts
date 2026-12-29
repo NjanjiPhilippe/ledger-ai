@@ -25,7 +25,7 @@ interface Row {
         <li class="flex items-center pr-3" data-testid="entry-row">
           <a
             [routerLink]="['/entries', row.entry.id]"
-            class="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5 hover:bg-fog focus-visible:outline-2 focus-visible:outline-sky"
+            class="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5 hover:bg-fog focus-visible:outline-2 focus-visible:outline-focus"
           >
             <span
               class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-fog text-graphite"

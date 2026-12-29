@@ -44,7 +44,7 @@ interface NavItem {
       >
         <button
           type="button"
-          class="rounded-lg p-2 text-ink hover:bg-fog focus-visible:outline-2 focus-visible:outline-sky"
+          class="rounded-lg p-2 text-ink hover:bg-fog focus-visible:outline-2 focus-visible:outline-focus"
           [attr.aria-label]="'nav.openMenu' | transloco"
           [attr.aria-expanded]="menuOpen()"
           aria-controls="sidebar"
@@ -93,7 +93,7 @@ interface NavItem {
             @if (canNameCompany()) {
               <button
                 type="button"
-                class="-mt-4 flex min-h-11 w-full items-center gap-2 rounded-lg px-2 text-left text-sm font-semibold text-graphite hover:bg-mist hover:text-ink focus-visible:outline-2 focus-visible:outline-sky"
+                class="-mt-4 flex min-h-11 w-full items-center gap-2 rounded-lg px-2 text-left text-sm font-semibold text-graphite hover:bg-mist hover:text-ink focus-visible:outline-2 focus-visible:outline-focus"
                 (click)="menuOpen.set(false); naming.set(true)"
                 data-testid="company-edit"
               >
@@ -124,7 +124,7 @@ interface NavItem {
                   #active="routerLinkActive"
                   [routerLinkActiveOptions]="{ exact: item.exact }"
                   [attr.aria-current]="active.isActive ? 'page' : null"
-                  class="flex min-h-11 items-center rounded-lg px-3 focus-visible:outline-2 focus-visible:outline-sky"
+                  class="flex min-h-11 items-center rounded-lg px-3 focus-visible:outline-2 focus-visible:outline-focus"
                   [class]="
                     active.isActive ? 'bg-pale text-azure-deep' : 'text-graphite hover:bg-mist'
                   "
@@ -146,7 +146,7 @@ interface NavItem {
           @if (parentPath(); as parent) {
             <button
               type="button"
-              class="flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-graphite hover:bg-fog hover:text-ink focus-visible:outline-2 focus-visible:outline-sky"
+              class="flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-graphite hover:bg-fog hover:text-ink focus-visible:outline-2 focus-visible:outline-focus"
               (click)="back(parent)"
               data-testid="back"
             >
@@ -158,7 +158,7 @@ interface NavItem {
           <div class="relative">
             <button
               type="button"
-              class="flex min-h-11 items-center gap-2.5 rounded-full bg-fog py-1 pr-3 pl-1.5 text-sm font-bold focus-visible:outline-2 focus-visible:outline-sky"
+              class="flex min-h-11 items-center gap-2.5 rounded-full bg-fog py-1 pr-3 pl-1.5 text-sm font-bold focus-visible:outline-2 focus-visible:outline-focus"
               [attr.aria-label]="'user.menu' | transloco"
               [attr.aria-expanded]="userOpen()"
               (click)="userOpen.set(!userOpen())"

@@ -15,7 +15,7 @@ import { LANGUAGES, Language, LanguageService } from './language.service';
       @for (language of languages; track language) {
         <button
           type="button"
-          class="min-h-11 px-3 uppercase"
+          class="min-h-11 px-3 uppercase focus-visible:-outline-offset-2"
           [class]="
             languageService.current() === language
               ? 'rounded-md bg-pale text-azure-deep'

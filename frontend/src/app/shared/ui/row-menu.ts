@@ -29,7 +29,7 @@ export interface RowAction {
   template: `
     <button
       type="button"
-      class="flex size-11 items-center justify-center rounded-lg text-graphite hover:bg-fog hover:text-ink focus-visible:outline-2 focus-visible:outline-sky"
+      class="flex size-11 items-center justify-center rounded-lg text-graphite hover:bg-fog hover:text-ink focus-visible:outline-2 focus-visible:outline-focus"
       [attr.aria-label]="label()"
       [attr.aria-expanded]="open()"
       (click)="open.set(!open())"

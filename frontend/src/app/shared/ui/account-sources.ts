@@ -22,7 +22,7 @@ const SHOWN = 4;
         <li data-testid="source">
           @if (entriesLink() && row.name) {
             <a
-              class="-mx-2 block rounded-xl px-2 py-1.5 transition-colors hover:bg-fog focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky"
+              class="-mx-2 block rounded-xl px-2 py-1.5 transition-colors hover:bg-fog focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
               routerLink="/entries"
               [queryParams]="linkParams(row.id)"
               [attr.aria-label]="'dashboard.sources.open' | transloco: { name: row.name }"
