@@ -8,12 +8,13 @@ import {
   viewChild,
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { FocusTrap } from './focus-trap';
 import { AppIcon } from './icon';
 
 /** A yes/no question over the page. The caller decides what yes does: this only asks. */
 @Component({
   selector: 'app-confirm-dialog',
-  imports: [TranslocoPipe, AppIcon],
+  imports: [TranslocoPipe, AppIcon, FocusTrap],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown.escape)': 'dismissed.emit()' },
   template: `
@@ -29,6 +30,7 @@ import { AppIcon } from './icon';
         class="relative w-full max-w-md space-y-4 rounded-3xl bg-white p-6 shadow-lift"
         role="alertdialog"
         aria-modal="true"
+        appFocusTrap
         aria-labelledby="confirm-title"
         aria-describedby="confirm-message"
         data-testid="confirm-dialog"
