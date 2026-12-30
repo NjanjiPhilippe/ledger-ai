@@ -26,7 +26,7 @@ import { ACCOUNT_TYPES } from './account-form-dialog';
         />
         <input
           type="search"
-          class="w-full rounded-full border border-silver bg-white py-2.5 pl-10 pr-4 text-sm focus:border-mint focus:outline-none focus:ring-2 focus:ring-mint"
+          class="w-full rounded-full border border-silver bg-white py-2.5 pl-10 pr-4 text-sm focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus"
           [value]="filters().name ?? ''"
           [attr.aria-label]="'accounts.filters.search' | transloco"
           [placeholder]="'accounts.filters.search' | transloco"
@@ -36,7 +36,7 @@ import { ACCOUNT_TYPES } from './account-form-dialog';
       </div>
 
       <select
-        class="rounded-full border border-silver bg-white px-4 py-2.5 text-sm focus:border-mint focus:outline-none focus:ring-2 focus:ring-mint"
+        class="min-h-11 rounded-full border border-silver bg-white px-4 py-2.5 text-sm focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus"
         [attr.aria-label]="'accounts.filters.type' | transloco"
         (change)="typeChange($any($event.target).value)"
         data-testid="type-filter"
@@ -52,7 +52,7 @@ import { ACCOUNT_TYPES } from './account-form-dialog';
       </select>
 
       <select
-        class="rounded-full border border-silver bg-white px-4 py-2.5 text-sm focus:border-mint focus:outline-none focus:ring-2 focus:ring-mint"
+        class="min-h-11 rounded-full border border-silver bg-white px-4 py-2.5 text-sm focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus"
         [attr.aria-label]="'accounts.filters.status' | transloco"
         (change)="statusChange($any($event.target).value)"
         data-testid="status-filter"
@@ -71,7 +71,7 @@ import { ACCOUNT_TYPES } from './account-form-dialog';
       @if (hasFilters()) {
         <button
           type="button"
-          class="rounded-full px-3 py-2 text-sm font-medium text-graphite hover:bg-white hover:text-ink"
+          class="min-h-11 rounded-full px-3 py-2 text-sm font-medium text-graphite hover:bg-white hover:text-ink"
           (click)="clear.emit()"
           data-testid="clear-filters"
         >

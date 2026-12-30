@@ -1,130 +1,111 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { AuthService } from '../../../core/auth/auth.service';
-import { ShortDatePipe } from '../../../shared/date/short-date.pipe';
+import { hasRole } from '../../../core/auth/roles';
 import { MoneyPipe } from '../../../shared/money/money.pipe';
 import { AppIcon } from '../../../shared/ui/icon';
 import { Panel } from '../../../shared/ui/panel';
 import { DashboardStore } from '../state/dashboard.store';
-import { AccountTypesList } from '../ui/account-types-list';
+import { AccountSources } from '../../../shared/ui/account-sources';
+import { DraftsList } from '../ui/drafts-list';
 import { KpiCard } from '../ui/kpi-card';
+import { PeriodPicker } from '../ui/period-picker';
 import { RecentEntriesList } from '../ui/recent-entries-list';
-import { TrialBalanceTable } from '../ui/trial-balance-table';
 
-/** The landing page after sign-in: where the ledger stands, with names instead of identifiers. */
 @Component({
   selector: 'app-dashboard-page',
   imports: [
     RouterLink,
     TranslocoPipe,
-    ShortDatePipe,
     MoneyPipe,
     AppIcon,
     Panel,
     KpiCard,
-    TrialBalanceTable,
-    AccountTypesList,
+    PeriodPicker,
+    AccountSources,
+    DraftsList,
     RecentEntriesList,
   ],
   providers: [DashboardStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-6">
-      <header class="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p class="text-sm text-graphite" data-testid="today">{{ today | shortDate: 'long' }}</p>
-          <h1 class="mt-1 text-3xl font-bold tracking-tight">
-            {{ 'dashboard.welcome' | transloco: { name: auth.displayName() ?? '' } }}
-          </h1>
-          <p class="mt-1 text-graphite">{{ 'dashboard.subtitle' | transloco }}</p>
-        </div>
-        <ul
-          class="flex flex-wrap gap-2"
-          data-testid="roles"
-          [attr.aria-label]="'dashboard.roles' | transloco"
-        >
-          @for (role of auth.appRoles(); track role) {
-            <li
-              class="inline-flex items-center gap-1.5 rounded-full border border-mist bg-white px-3 py-1 text-sm font-medium shadow-card"
-            >
-              <app-icon name="shield" class="size-3.5 text-graphite" />
-              {{ 'roles.' + role | transloco }}
-            </li>
-          } @empty {
-            <li class="text-sm text-graphite">{{ 'dashboard.noRoles' | transloco }}</li>
-          }
-        </ul>
-      </header>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h1 class="text-3xl font-bold tracking-tight">{{ 'dashboard.title' | transloco }}</h1>
+        @if (canRecord()) {
+          <a routerLink="/entries/new" class="btn btn-primary" data-testid="new-entry">
+            <app-icon name="plus" class="size-4" />
+            {{ 'nav.newEntry' | transloco }}
+          </a>
+        }
+      </div>
 
+      <app-period-picker (periodChange)="store.setPeriod($event)" />
+
+      @let report = store.trialBalance().data;
+      @let figures = store.figures();
       <section
         class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
         [attr.aria-label]="'dashboard.kpi.label' | transloco"
       >
         <app-kpi-card
-          icon="landmark"
-          [label]="'dashboard.kpi.accounts' | transloco"
-          [value]="'' + store.totalAccounts()"
-          [hint]="
-            'dashboard.kpi.accountsHint'
-              | transloco: { active: store.activeAccounts(), total: store.totalAccounts() }
+          [label]="'dashboard.kpi.assets' | transloco"
+          [value]="
+            report && figures?.assets ? (figures!.assets! | money: report.currencyCode) : '–'
           "
+          [hint]="store.period().to ? ('dashboard.kpi.assetsHint' | transloco) : ''"
         />
-        @let report = store.trialBalance().data;
         <app-kpi-card
-          icon="arrowUpRight"
+          [label]="'dashboard.kpi.net' | transloco"
+          [value]="report && figures ? (figures.netResult | money: report.currencyCode) : '–'"
+          [hint]="'dashboard.kpi.netHint' | transloco"
+        />
+        <app-kpi-card
           [label]="'dashboard.kpi.debits' | transloco"
           [value]="report ? (report.totalDebits | money: report.currencyCode) : '–'"
-          [hint]="'dashboard.kpi.debitsHint' | transloco"
-        />
-        <app-kpi-card
-          icon="arrowDownLeft"
-          [label]="'dashboard.kpi.credits' | transloco"
-          [value]="report ? (report.totalCredits | money: report.currencyCode) : '–'"
-          [hint]="'dashboard.kpi.creditsHint' | transloco"
-        />
-        <app-kpi-card
-          [icon]="report && !report.balanced ? 'alertTriangle' : 'checkCircle'"
-          [tone]="!report ? 'neutral' : report.balanced ? 'positive' : 'negative'"
-          [label]="'dashboard.kpi.ledger' | transloco"
-          [value]="
-            !report
-              ? '–'
-              : ((report.balanced ? 'dashboard.kpi.balanced' : 'dashboard.kpi.unbalanced')
-                | transloco)
-          "
           [hint]="
             !report
               ? ''
-              : ((report.balanced ? 'dashboard.kpi.balancedHint' : 'dashboard.kpi.unbalancedHint')
-                | transloco)
+              : report.balanced
+                ? ('dashboard.kpi.balanced' | transloco)
+                : ('dashboard.kpi.unbalanced' | transloco) +
+                  ' · ' +
+                  ('dashboard.kpi.gapHint'
+                    | transloco: { gap: (figures?.gap ?? '0' | money: report.currencyCode) })
           "
+        />
+        <app-kpi-card
+          [label]="'dashboard.kpi.drafts' | transloco"
+          [value]="'' + (store.drafts().data?.totalElements ?? '–')"
+          [hint]="'dashboard.kpi.draftsHint' | transloco"
         />
       </section>
 
-      <div class="grid grid-cols-1 gap-5 xl:grid-cols-12">
-        <div class="xl:col-span-8">
+      <app-panel
+        icon="inbox"
+        [title]="'dashboard.drafts.title' | transloco"
+        [status]="store.drafts().status"
+        (retry)="store.loadDrafts()"
+      >
+        @if (store.drafts().data; as drafts) {
+          <app-drafts-list [entries]="drafts.content" />
+        }
+      </app-panel>
+
+      <div class="grid grid-cols-1 gap-5 xl:grid-cols-2">
+        @for (side of sides; track side) {
           <app-panel
-            icon="book"
-            [title]="'dashboard.trialBalance.title' | transloco"
+            icon="barChart"
+            [title]="'dashboard.sources.' + side | transloco"
             [status]="store.trialBalance().status"
             (retry)="store.loadTrialBalance()"
           >
-            @if (store.trialBalance().data; as data) {
-              <app-trial-balance-table [report]="data" />
+            @if (report) {
+              <app-account-sources [report]="report" [side]="side" [entriesLink]="entriesLink()" />
             }
           </app-panel>
-        </div>
-        <div class="xl:col-span-4">
-          <app-panel
-            icon="pie"
-            [title]="'dashboard.types.title' | transloco"
-            [status]="store.accounts().status"
-            (retry)="store.loadAccounts()"
-          >
-            <app-account-types-list [counts]="store.accountsByType()" />
-          </app-panel>
-        </div>
+        }
       </div>
 
       <app-panel
@@ -133,12 +114,7 @@ import { TrialBalanceTable } from '../ui/trial-balance-table';
         [status]="entriesStatus()"
         (retry)="retryEntries()"
       >
-        <a
-          panel-actions
-          routerLink="/entries"
-          class="rounded-full px-3 py-1.5 text-sm font-medium text-graphite hover:bg-fog hover:text-ink"
-          data-testid="view-all"
-        >
+        <a panel-actions routerLink="/entries" class="btn btn-soft" data-testid="view-all">
           {{ 'dashboard.entries.viewAll' | transloco }}
         </a>
         @if (store.entries().data; as page) {
@@ -153,9 +129,22 @@ import { TrialBalanceTable } from '../ui/trial-balance-table';
   `,
 })
 export class DashboardPage implements OnInit {
-  protected readonly auth = inject(AuthService);
   protected readonly store = inject(DashboardStore);
-  protected readonly today = new Date();
+  private readonly auth = inject(AuthService);
+  protected readonly canRecord = computed(() => hasRole(this.auth.appRoles(), 'accountant'));
+  protected readonly sides = ['debit', 'credit'] as const;
+
+  /**
+   * An account's entries over the same days. The journal filters on the day an entry was created,
+   * the figures on the day it was posted: the two are usually the same day.
+   */
+  protected readonly entriesLink = computed(() => {
+    const { from, to } = this.store.period();
+    return {
+      ...(from ? { createdFrom: from } : {}),
+      ...(to ? { createdTo: to } : {}),
+    };
+  });
 
   ngOnInit(): void {
     this.store.load();

@@ -1,5 +1,7 @@
 package com.np3.ledgerai.web.controller;
 
+import com.np3.ledgerai.application.company.query.GetCurrentCompanyQuery;
+import com.np3.ledgerai.domain.model.Company;
 import com.np3.ledgerai.domain.port.CurrentUserProvider;
 import com.np3.ledgerai.domain.port.TenantContext;
 import com.np3.ledgerai.domain.valueobject.TenantId;
@@ -11,6 +13,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.mockito.Mockito.when;
@@ -28,6 +31,8 @@ class MeControllerTest {
     private CurrentUserProvider currentUserProvider;
     @MockitoBean
     private TenantContext tenantContext;
+    @MockitoBean
+    private GetCurrentCompanyQuery getCurrentCompanyQuery;
 
     @Test
     void meReturnsPlainIdentifiersNotWrappedValueObjects() throws Exception {
@@ -35,10 +40,12 @@ class MeControllerTest {
         UUID tenant = UUID.randomUUID();
         when(currentUserProvider.currentUserId()).thenReturn(UserId.of(user));
         when(tenantContext.currentTenantId()).thenReturn(TenantId.of(tenant));
+        when(getCurrentCompanyQuery.execute()).thenReturn(Optional.of(new Company(TenantId.of(tenant), "Acme")));
 
         mockMvc.perform(get("/api/v1/me"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.userId").value(user.toString()))
-                .andExpect(jsonPath("$.tenantId").value(tenant.toString()));
+                .andExpect(jsonPath("$.tenantId").value(tenant.toString()))
+                .andExpect(jsonPath("$.companyName").value("Acme"));
     }
 }

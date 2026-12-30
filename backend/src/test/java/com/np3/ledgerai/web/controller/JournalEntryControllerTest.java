@@ -34,6 +34,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -166,6 +168,18 @@ class JournalEntryControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].description").value("Office supplies"))
                 .andExpect(jsonPath("$.totalElements").value(1));
+    }
+
+    @Test
+    void searchPassesTheTextAndAccountToTheCriteria() throws Exception {
+        UUID accountId = UUID.randomUUID();
+        when(searchJournalEntriesQuery.execute(any(), any())).thenReturn(new PageResult<>(List.of(), 0, 20, 0));
+
+        mockMvc.perform(get("/api/v1/journal-entries").param("q", "rent").param("accountId", accountId.toString()))
+                .andExpect(status().isOk());
+
+        verify(searchJournalEntriesQuery).execute(
+                argThat(c -> "rent".equals(c.text()) && accountId.equals(c.accountId())), any());
     }
 
     @Test

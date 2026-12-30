@@ -1,5 +1,11 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { AccountResponse, EntryFilters, PagedJournalEntries } from '../../../core/api/api-types';
+import { Observable, Subscription, tap } from 'rxjs';
+import {
+  AccountResponse,
+  EntryFilters,
+  JournalEntry,
+  PagedJournalEntries,
+} from '../../../core/api/api-types';
 import { EntriesApi } from '../data-access/entries.api';
 
 export type ListStatus = 'idle' | 'loading' | 'loaded' | 'error';
@@ -17,6 +23,7 @@ export class EntriesListStore {
   private readonly filtersState = signal<EntryFilters>({});
   private readonly accountList = signal<readonly AccountResponse[]>([]);
   private requested = 0;
+  private request?: Subscription;
 
   readonly status = this.statusState.asReadonly();
   readonly filters = this.filtersState.asReadonly();
@@ -28,24 +35,20 @@ export class EntriesListStore {
   readonly hasPrevious = computed(() => this.pageIndex() > 0);
   readonly hasNext = computed(() => this.pageIndex() + 1 < this.totalPages());
   /** Id to name: the list shows people's words, never identifiers. */
+  readonly accounts = this.accountList.asReadonly();
   readonly accountNames = computed(() => new Map(this.accountList().map((a) => [a.id, a.name])));
 
   load(page = this.requested): void {
     this.requested = page;
     this.statusState.set('loading');
-    this.api.list(page, PAGE_SIZE, this.filtersState()).subscribe({
+    // Only the last request counts: a slower, older answer or failure must not replace it.
+    this.request?.unsubscribe();
+    this.request = this.api.list(page, PAGE_SIZE, this.filtersState()).subscribe({
       next: (result) => {
-        // A slower, older response must not overwrite the page the user asked for last.
-        if (page === this.requested) {
-          this.pageState.set(result);
-          this.statusState.set('loaded');
-        }
+        this.pageState.set(result);
+        this.statusState.set('loaded');
       },
-      error: () => {
-        if (page === this.requested) {
-          this.statusState.set('error');
-        }
-      },
+      error: () => this.statusState.set('error'),
     });
   }
 
@@ -57,12 +60,24 @@ export class EntriesListStore {
     });
   }
 
+  /** Both reload the page afterwards: the list shows the server's truth. */
+  post(id: string): Observable<JournalEntry> {
+    return this.api.post(id).pipe(tap(() => this.load()));
+  }
+
+  reverse(id: string): Observable<JournalEntry> {
+    return this.api.reverse(id).pipe(tap(() => this.load()));
+  }
+
+  /** A new search starts from the first page. An empty text or an undefined value means "no filter". */
   filter(changes: Partial<EntryFilters>): void {
     const next = { ...this.filtersState(), ...changes };
     this.filtersState.set({
       ...(next.status ? { status: next.status } : {}),
       ...(next.createdFrom ? { createdFrom: next.createdFrom } : {}),
       ...(next.createdTo ? { createdTo: next.createdTo } : {}),
+      ...(next.text?.trim() ? { text: next.text.trim() } : {}),
+      ...(next.accountId ? { accountId: next.accountId } : {}),
     });
     this.load(0);
   }

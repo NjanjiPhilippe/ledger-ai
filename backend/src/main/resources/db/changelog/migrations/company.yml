@@ -1,0 +1,21 @@
+databaseChangeLog:
+  # The company behind a tenant: its id is the tenant id that every ledger table already carries. Existing tenants
+  # get no row here, because nobody knows their name yet: an administrator names the company from the application.
+  - changeSet:
+      id: 20261224-01-create-company-table
+      author: np3
+      changes:
+        - createTable:
+            tableName: company
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: name
+                  type: varchar(120)
+                  constraints:
+                    nullable: false

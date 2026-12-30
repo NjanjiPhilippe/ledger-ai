@@ -11,11 +11,26 @@
     "newEntry": "Nouvelle écriture",
     "entries": "Écritures",
     "balance": "Balance",
-    "advisor": "Conseiller IA"
+    "advisor": "Conseiller IA",
+    "users": "Utilisateurs",
+    "back": "Retour"
+  },
+  "company": {
+    "unnamed": "Nommer l'entreprise",
+    "edit": "Modifier le nom de l'entreprise",
+    "title": "Nom de l'entreprise",
+    "name": "Nom",
+    "nameRequired": "Saisissez un nom pour l'entreprise.",
+    "save": "Enregistrer",
+    "saved": "Nom de l'entreprise enregistré"
   },
   "auth": {
     "signedInAs": "Connecté en tant que {{name}}",
-    "logout": "Se déconnecter"
+    "logout": "Se déconnecter",
+    "confirmLogout": {
+      "title": "Se déconnecter ?",
+      "message": "Vous devrez vous reconnecter pour accéder à votre grand livre."
+    }
   },
   "roles": {
     "viewer": "Lecteur",
@@ -73,9 +88,11 @@
     "retry": "Réessayer",
     "previous": "Précédent",
     "next": "Suivant",
-    "pageOf": "Page {{page}} sur {{total}}",
     "unknownAccount": "Compte inconnu",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "pagination": "Pagination",
+    "actions": "Actions pour {{name}}"
   },
   "accounts": {
     "title": "Comptes",
@@ -95,8 +112,6 @@
     },
     "new": "Nouveau compte",
     "noMatch": "Aucun compte ne correspond à ces filtres.",
-    "edit": "Modifier {{name}}",
-    "editShort": "Modifier",
     "created": "Compte « {{name}} » créé",
     "updated": "Compte « {{name}} » mis à jour",
     "filters": {
@@ -119,7 +134,13 @@
       "activeHint": "Un compte inactif n'accepte plus de nouvelles écritures.",
       "save": "Enregistrer",
       "cancel": "Annuler"
-    }
+    },
+    "deactivate": "Désactiver",
+    "activate": "Réactiver",
+    "confirmDeactivate": {
+      "title": "Désactiver ce compte ?"
+    },
+    "edit": "Modifier"
   },
   "accountType": {
     "ASSET": "Actif",
@@ -133,33 +154,31 @@
     "message": "Votre rôle ne vous permet pas d'ouvrir cette page.",
     "back": "Retour à l'accueil"
   },
+  "noCompany": {
+    "title": "Aucune entreprise",
+    "message": "Votre compte n'est rattaché à aucune entreprise. Demandez à votre administrateur de corriger cela, puis reconnectez-vous."
+  },
   "notFound": {
     "title": "Page introuvable",
     "message": "Cette page n'existe pas.",
     "back": "Retour à l'accueil"
   },
   "dashboard": {
-    "welcome": "Bon retour, {{name}}",
-    "subtitle": "Voici où en est votre grand livre aujourd'hui.",
-    "roles": "Vos rôles",
     "noRoles": "Aucun rôle attribué",
     "kpi": {
       "label": "Chiffres clés",
-      "accounts": "Comptes",
-      "accountsHint": "{{active}} actifs sur {{total}}",
-      "debits": "Total des débits",
-      "debitsHint": "Tout ce qui est enregistré au débit",
-      "credits": "Total des crédits",
-      "creditsHint": "Tout ce qui est enregistré au crédit",
-      "ledger": "Grand livre",
+      "debits": "Total des mouvements",
       "balanced": "Équilibré",
-      "balancedHint": "Les débits égalent les crédits",
       "unbalanced": "Déséquilibré",
-      "unbalancedHint": "Les débits et les crédits diffèrent"
+      "assets": "Total de l'actif",
+      "net": "Résultat net",
+      "netHint": "Produits moins charges",
+      "gapHint": "Écart : {{gap}}",
+      "drafts": "Brouillons",
+      "draftsHint": "À vérifier",
+      "assetsHint": "À la fin de la période"
     },
     "trialBalance": {
-      "title": "Balance des comptes",
-      "empty": "Aucun compte n'a encore de mouvement.",
       "total": "Total",
       "columns": {
         "account": "Compte",
@@ -168,13 +187,33 @@
         "balance": "Solde"
       }
     },
-    "types": {
-      "title": "Comptes par type"
-    },
     "entries": {
       "title": "Écritures récentes",
       "empty": "Aucune écriture n'a encore été enregistrée.",
       "viewAll": "Tout voir"
+    },
+    "title": "Tableau de bord",
+    "drafts": {
+      "title": "À traiter",
+      "review": "Vérifier",
+      "empty": "Aucun brouillon à vérifier."
+    },
+    "sources": {
+      "debit": "Sources des débits",
+      "credit": "Sources des crédits",
+      "others": "Autres",
+      "empty": "Rien à représenter pour le moment.",
+      "open": "Voir les écritures de {{name}}"
+    },
+    "period": {
+      "label": "Période",
+      "all": "Depuis le début",
+      "thisMonth": "Ce mois-ci",
+      "lastMonth": "Le mois dernier",
+      "thisYear": "Cette année",
+      "custom": "Personnalisée",
+      "from": "Du",
+      "to": "Au"
     }
   },
   "entryStatus": {
@@ -239,7 +278,10 @@
       "allStatuses": "Tous les statuts",
       "from": "Créée à partir du",
       "to": "Créée jusqu'au",
-      "clear": "Effacer les filtres"
+      "clear": "Effacer les filtres",
+      "search": "Rechercher dans les libellés",
+      "account": "Compte",
+      "allAccounts": "Tous les comptes"
     },
     "created": "Créée le",
     "posted": "Comptabilisée le",
@@ -257,7 +299,9 @@
       "message": "Une nouvelle écriture aux débits et crédits inversés est comptabilisée, et celle-ci est marquée comme extournée. Cette action est irréversible."
     },
     "postedToast": "Écriture « {{description}} » comptabilisée",
-    "reversedToast": "Écriture « {{description}} » extournée"
+    "reversedToast": "Écriture « {{description}} » extournée",
+    "view": "Voir le détail",
+    "breadcrumb": "Fil d’Ariane"
   },
   "balance": {
     "title": "Balance des comptes",
@@ -323,5 +367,25 @@
       "GROWTH": "Croissance",
       "GENERAL": "Général"
     }
+  },
+  "user": {
+    "menu": "Menu du compte",
+    "profile": "Modifier le profil",
+    "password": "Changer le mot de passe"
+  },
+  "users": {
+    "title": "Utilisateurs",
+    "new": "Nouvel utilisateur",
+    "unavailable": "La gestion des utilisateurs n'est pas encore disponible : le serveur ne la propose pas pour le moment.",
+    "rolesTitle": "Ce que chaque rôle peut faire",
+    "can": {
+      "viewer": "Consulte les comptes, les écritures, la balance et le conseiller.",
+      "accountant": "En plus : crée des comptes, saisit et comptabilise.",
+      "admin": "En plus : modifie les comptes, extourne et gère les utilisateurs."
+    }
+  },
+  "unavailable": {
+    "title": "Service indisponible",
+    "message": "Le serveur de LedgerAI ne répond pas. Rien ne peut être affiché tant qu'il n'est pas relancé. Réessayez dans un instant."
   }
 }

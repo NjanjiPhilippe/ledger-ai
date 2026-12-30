@@ -7,7 +7,7 @@ services:
       POSTGRES_USER: ledgerai
       POSTGRES_PASSWORD: ledgerai
     ports:
-      - "5432:5432"
+      - "5433:5432"   # 5433 on the host: 5432 is often taken by another local PostgreSQL
     volumes:
       - ledgerai-postgres-data:/var/lib/postgresql/data
     healthcheck:
@@ -29,12 +29,41 @@ services:
       KEYCLOAK_ADMIN: admin
       KEYCLOAK_ADMIN_PASSWORD: admin
       # start-dev is fine for local only - never use this image/command in prod.
-      # The imported realm contains local users (viewer / accountant / admin, password = username)
+      # The imported realm contains local users (viewer / accountant / admin / admin-b, password = username)
       # and the "ledgerai-dev" password-grant client. Local development only.
     ports:
       - "8180:8080"
     depends_on:
       - postgres
+
+
+  # The application itself. Off by default so that `docker compose up -d` still starts only the infrastructure
+  # (for development with `./mvnw spring-boot:run` and `ng serve`). Start everything with:
+  #   docker compose --profile app up -d --build
+  backend:
+    profiles: ["app"]
+    build: ./backend
+    container_name: ledgerai-backend
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/ledgerai
+      DB_USERNAME: ledgerai
+      DB_PASSWORD: ledgerai
+    ports:
+      - "8085:8085"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    profiles: ["app"]
+    build: ./frontend
+    container_name: ledgerai-frontend
+    # 4200 is the origin Keycloak and the API's CORS rules already accept.
+    ports:
+      - "4200:80"
+    depends_on:
+      backend:
+        condition: service_healthy
 
 volumes:
   ledgerai-postgres-data:

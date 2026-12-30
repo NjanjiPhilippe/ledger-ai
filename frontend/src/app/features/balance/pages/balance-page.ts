@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/cor
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ShortDatePipe } from '../../../shared/date/short-date.pipe';
 import { MoneyPipe } from '../../../shared/money/money.pipe';
+import { AccountSources } from '../../../shared/ui/account-sources';
 import { AppIcon } from '../../../shared/ui/icon';
 import { BalanceStore } from '../state/balance.store';
 import { trialBalanceToCsv } from '../state/balance-csv';
@@ -10,7 +11,15 @@ import { BalanceTable } from '../ui/balance-table';
 
 @Component({
   selector: 'app-balance-page',
-  imports: [TranslocoPipe, ShortDatePipe, MoneyPipe, AppIcon, BalanceTable, BalanceSummary],
+  imports: [
+    TranslocoPipe,
+    ShortDatePipe,
+    MoneyPipe,
+    AppIcon,
+    BalanceTable,
+    BalanceSummary,
+    AccountSources,
+  ],
   providers: [BalanceStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -26,7 +35,7 @@ import { BalanceTable } from '../ui/balance-table';
         </div>
         <button
           type="button"
-          class="inline-flex items-center gap-2 rounded-full border border-silver bg-white px-5 py-2.5 text-sm font-medium hover:bg-fog disabled:opacity-50"
+          class="btn btn-soft"
           [disabled]="!store.report()"
           (click)="exportCsv()"
           data-testid="export"
@@ -44,11 +53,7 @@ import { BalanceTable } from '../ui/balance-table';
             data-testid="error"
           >
             <p>{{ 'balance.loadFailed' | transloco }}</p>
-            <button
-              type="button"
-              class="mt-2 rounded-lg bg-ink px-3 py-1.5 text-sm font-medium text-white hover:bg-ink-soft"
-              (click)="store.load()"
-            >
+            <button type="button" class="btn btn-soft mt-2" (click)="store.load()">
               {{ 'common.retry' | transloco }}
             </button>
           </div>
@@ -121,6 +126,17 @@ import { BalanceTable } from '../ui/balance-table';
               </div>
             </section>
 
+            <section class="grid grid-cols-1 gap-4 xl:grid-cols-2">
+              @for (side of sides; track side) {
+                <div class="rounded-2xl border border-mist bg-white p-5 shadow-card">
+                  <h2 class="mb-4 text-base font-bold">
+                    {{ 'dashboard.sources.' + side | transloco }}
+                  </h2>
+                  <app-account-sources [report]="report" [side]="side" />
+                </div>
+              }
+            </section>
+
             <section class="overflow-hidden rounded-2xl border border-mist bg-white shadow-card">
               <div class="flex flex-wrap items-center gap-4 border-b border-mist p-4">
                 <div class="relative min-w-56 flex-1 sm:max-w-sm">
@@ -130,7 +146,7 @@ import { BalanceTable } from '../ui/balance-table';
                   />
                   <input
                     type="search"
-                    class="w-full rounded-full border border-silver bg-white py-2.5 pl-10 pr-4 text-sm focus:border-mint focus:outline-none focus:ring-2 focus:ring-mint"
+                    class="min-h-11 w-full rounded-full border border-silver bg-white py-2.5 pl-10 pr-4 text-sm focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus"
                     [attr.aria-label]="'accounts.filters.search' | transloco"
                     [placeholder]="'accounts.filters.search' | transloco"
                     [value]="store.search()"
@@ -138,10 +154,12 @@ import { BalanceTable } from '../ui/balance-table';
                     data-testid="search"
                   />
                 </div>
-                <label class="flex cursor-pointer items-center gap-2 text-sm text-graphite">
+                <label
+                  class="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-graphite"
+                >
                   <input
                     type="checkbox"
-                    class="size-4 accent-ink"
+                    class="size-4 accent-azure"
                     [checked]="store.hideEmpty()"
                     (change)="store.hideEmpty.set($any($event.target).checked)"
                     data-testid="hide-empty"
@@ -194,6 +212,8 @@ import { BalanceTable } from '../ui/balance-table';
 export class BalancePage implements OnInit {
   protected readonly store = inject(BalanceStore);
   private readonly transloco = inject(TranslocoService);
+
+  protected readonly sides = ['debit', 'credit'] as const;
 
   ngOnInit(): void {
     this.store.load();

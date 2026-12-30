@@ -1,12 +1,22 @@
 import { Routes } from '@angular/router';
 import { authGuard, roleGuard } from './core/auth/auth.guard';
+import { backendGuard } from './core/auth/backend.guard';
 import { Shell } from './core/layout/shell';
 
 export const routes: Routes = [
   {
+    path: 'unavailable',
+    loadComponent: () => import('./core/pages/unavailable-page').then((m) => m.UnavailablePage),
+  },
+  {
+    // Outside the shell: its guard is what sends people here, so inside it would redirect forever.
+    path: 'no-company',
+    loadComponent: () => import('./core/pages/no-company-page').then((m) => m.NoCompanyPage),
+  },
+  {
     path: '',
     component: Shell,
-    canActivate: [authGuard],
+    canActivate: [authGuard, backendGuard],
     children: [
       {
         path: '',
@@ -45,6 +55,11 @@ export const routes: Routes = [
         path: 'advisor',
         loadComponent: () =>
           import('./features/advisor/pages/advisor-page').then((m) => m.AdvisorPage),
+      },
+      {
+        path: 'users',
+        canActivate: [roleGuard('admin')],
+        loadComponent: () => import('./features/users/pages/users-page').then((m) => m.UsersPage),
       },
       {
         path: 'forbidden',

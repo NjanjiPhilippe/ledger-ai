@@ -4,7 +4,7 @@ spring:
       on-profile: local
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/ledgerai
+    url: jdbc:postgresql://localhost:5433/ledgerai
     username: ledgerai
     password: ledgerai
 

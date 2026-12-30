@@ -3,6 +3,8 @@ package com.np3.ledgerai.infrastructure.security;
 import com.np3.ledgerai.RepositoryRoot;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -10,6 +12,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -94,7 +98,95 @@ class KeycloakRealmFileTest {
 
     @Test
     void localUsersCoverEachRole() {
-        assertThat(names(realm.get("users"), "username")).containsExactlyInAnyOrder("viewer", "accountant", "admin");
+        assertThat(names(realm.get("users"), "username")).containsExactlyInAnyOrder("viewer", "accountant", "admin", "admin-b");
+    }
+
+    @Test
+    void everyLocalUserBelongsToOneCompanyAndThereAreTwoCompanies() {
+        List<String> companies = new ArrayList<>();
+        for (JsonNode user : realm.get("users")) {
+            List<String> tenants = names(user.get("attributes").get("tenant_id"));
+            assertThat(tenants).as("companies of " + user.get("username").asString()).hasSize(1);
+            companies.add(UUID.fromString(tenants.getFirst()).toString());
+        }
+        assertThat(Set.copyOf(companies)).hasSize(2);
+    }
+
+    @Test
+    void theFirstThreeUsersShareTheFormerSingleTenantAndAdminBIsElsewhere() {
+        // 03ab4406-... is the tenant every ledger row carried before there were companies.
+        String formerTenant = "03ab4406-123e-4491-ae06-5a93a7724555";
+
+        assertThat(List.of(companyOf("viewer"), companyOf("accountant"), companyOf("admin"))).containsOnly(formerTenant);
+        assertThat(companyOf("admin-b")).isNotEqualTo(formerTenant);
+    }
+
+    @Test
+    void usersCannotEditTheirOwnCompany() {
+        // The API trusts the tenant_id claim: a user able to edit it could open another company's books.
+        assertThat(names(tenantAttribute().get("permissions").get("edit"))).containsExactly("admin");
+    }
+
+    @Test
+    void theCompanyOfAUserMustBeAUuidButMayBeMissing() {
+        String pattern = tenantAttribute().get("validations").get("pattern").get("pattern").asString();
+
+        assertThat("03ab4406-123e-4491-ae06-5a93a7724555").matches(pattern);
+        assertThat("acme").doesNotMatch(pattern);
+        // Java reads this one as a UUID, so the API alone would accept it.
+        assertThat("1-1-1-1-1").doesNotMatch(pattern);
+        assertThat(tenantAttribute().has("required")).as("a user may have no company").isFalse();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"ledgerai-frontend", "ledgerai-dev"})
+    void theClientPutsTheCompanyInTheAccessToken(String clientId) {
+        JsonNode config = tenantMapperOf(client(clientId)).get("config");
+
+        assertThat(config.get("user.attribute").asString()).isEqualTo("tenant_id");
+        assertThat(config.get("claim.name").asString()).isEqualTo("tenant_id");
+        assertThat(config.get("access.token.claim").asString()).isEqualTo("true");
+        assertThat(config.get("jsonType.label").asString()).isEqualTo("String");
+    }
+
+    private static JsonNode tenantAttribute() {
+        JsonNode profile = JsonMapper.builder().build().readTree(realm.get("components")
+                .get("org.keycloak.userprofile.UserProfileProvider").get(0)
+                .get("config").get("kc.user.profile.config").get(0).asString());
+        for (JsonNode attribute : profile.get("attributes")) {
+            if ("tenant_id".equals(attribute.get("name").asString())) {
+                return attribute;
+            }
+        }
+        throw new AssertionError("tenant_id is not declared in the user profile, so nothing protects it");
+    }
+
+    private static String companyOf(String username) {
+        for (JsonNode user : realm.get("users")) {
+            if (username.equals(user.get("username").asString())) {
+                return user.get("attributes").get("tenant_id").get(0).asString();
+            }
+        }
+        throw new AssertionError("user not found: " + username);
+    }
+
+    /** The client's own mapper, or the one of a scope it always gets. */
+    private static JsonNode tenantMapperOf(JsonNode client) {
+        List<JsonNode> holders = new ArrayList<>(List.of(client));
+        List<String> defaultScopes = names(client.get("defaultClientScopes"));
+        realm.get("clientScopes").forEach(scope -> {
+            if (defaultScopes.contains(scope.get("name").asString())) {
+                holders.add(scope);
+            }
+        });
+        for (JsonNode holder : holders) {
+            for (JsonNode mapper : holder.path("protocolMappers")) {
+                if ("tenant_id".equals(mapper.path("config").path("claim.name").asString(""))) {
+                    return mapper;
+                }
+            }
+        }
+        throw new AssertionError("no tenant_id mapper reaches client " + client.get("clientId").asString());
     }
 
     private static JsonNode client(String clientId) {

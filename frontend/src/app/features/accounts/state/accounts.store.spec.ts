@@ -84,6 +84,32 @@ describe('AccountsStore', () => {
     expect(store.pageIndex()).toBe(1);
   });
 
+  it('keeps the answer to the last filter when an older one arrives after it', () => {
+    const older = pending();
+    const newer = pending();
+
+    store.filter({ name: 'cash' });
+    store.filter({ name: 'suspense' });
+    newer.next(pageOf([OLD_SUSPENSE]));
+    older.next(pageOf([CASH]));
+
+    expect(store.accounts()).toEqual([OLD_SUSPENSE]);
+    expect(store.status()).toBe('loaded');
+  });
+
+  it('is not put in error by an older request that fails late', () => {
+    const older = pending();
+    const newer = pending();
+
+    store.filter({ name: 'cash' });
+    store.filter({ name: 'suspense' });
+    newer.next(pageOf([OLD_SUSPENSE]));
+    older.error(new Error('timeout'));
+
+    expect(store.accounts()).toEqual([OLD_SUSPENSE]);
+    expect(store.status()).toBe('loaded');
+  });
+
   it('goes to the error state when the call fails, and a retry reloads the same page', () => {
     list.mockReturnValueOnce(throwError(() => new Error('boom')));
     store.load(2);

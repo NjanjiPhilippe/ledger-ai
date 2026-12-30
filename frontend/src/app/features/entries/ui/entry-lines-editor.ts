@@ -40,7 +40,7 @@ export interface LineChange {
             </label>
             <select
               [id]="'account-' + line.id"
-              class="w-full rounded-lg border bg-white px-3 py-2.5 focus:border-mint focus:outline-none focus:ring-2 focus:ring-mint"
+              class="w-full rounded-lg border bg-white px-3 py-2.5 focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus"
               [class]="
                 showIssues() && issues().get(line.id)?.account ? 'border-negative' : 'border-silver'
               "
@@ -73,8 +73,12 @@ export interface LineChange {
             @for (side of sides; track side) {
               <button
                 type="button"
-                class="px-3 py-2.5"
-                [class]="line.side === side ? 'bg-ink text-white' : 'text-graphite hover:bg-fog'"
+                class="min-h-11 px-3 py-2.5 focus-visible:-outline-offset-4"
+                [class]="
+                  line.side === side
+                    ? 'bg-azure text-white focus-visible:outline-white'
+                    : 'text-graphite hover:bg-fog'
+                "
                 [attr.aria-pressed]="line.side === side"
                 (click)="lineChange.emit({ id: line.id, patch: { side } })"
                 [attr.data-testid]="'side-' + side.toLowerCase()"
@@ -94,7 +98,7 @@ export interface LineChange {
               inputmode="decimal"
               autocomplete="off"
               placeholder="0"
-              class="w-full rounded-lg border bg-white px-3 py-2.5 text-right tabular-nums focus:border-mint focus:outline-none focus:ring-2 focus:ring-mint"
+              class="w-full rounded-lg border bg-white px-3 py-2.5 text-right tabular-nums focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus"
               [class]="
                 showIssues() && issues().get(line.id)?.amount ? 'border-negative' : 'border-silver'
               "
@@ -113,7 +117,7 @@ export interface LineChange {
 
           <button
             type="button"
-            class="justify-self-end rounded-lg p-2.5 text-graphite hover:bg-white hover:text-negative disabled:opacity-40"
+            class="flex size-11 items-center justify-center justify-self-end rounded-lg text-graphite hover:bg-white hover:text-negative disabled:opacity-40"
             [disabled]="lines().length <= 2"
             [attr.aria-label]="'entry.removeLine' | transloco: { n: index + 1 }"
             (click)="remove.emit(line.id)"
@@ -125,22 +129,34 @@ export interface LineChange {
       }
     </ol>
 
-    <div class="mt-3 flex flex-wrap gap-2">
+    <div class="mt-3 flex justify-end gap-2">
       <button
         type="button"
-        class="inline-flex items-center gap-2 rounded-full border border-silver bg-white px-4 py-2 text-sm font-medium hover:bg-fog"
+        class="group relative flex size-12 items-center justify-center rounded-xl bg-fog text-azure hover:bg-neutral-soft focus-visible:outline-2 focus-visible:outline-focus"
+        [attr.aria-label]="'entry.addDebit' | transloco"
         (click)="add.emit('DEBIT')"
         data-testid="add-debit"
       >
-        <app-icon name="plus" class="size-4" /> {{ 'entry.addDebit' | transloco }}
+        <app-icon name="circleDown" class="size-6" />
+        <span
+          class="pointer-events-none absolute right-0 bottom-full mb-2 rounded-lg bg-navy px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap text-white opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
+          aria-hidden="true"
+          >{{ 'entry.addDebit' | transloco }}</span
+        >
       </button>
       <button
         type="button"
-        class="inline-flex items-center gap-2 rounded-full border border-silver bg-white px-4 py-2 text-sm font-medium hover:bg-fog"
+        class="group relative flex size-12 items-center justify-center rounded-xl bg-fog text-ink hover:bg-neutral-soft focus-visible:outline-2 focus-visible:outline-focus"
+        [attr.aria-label]="'entry.addCredit' | transloco"
         (click)="add.emit('CREDIT')"
         data-testid="add-credit"
       >
-        <app-icon name="plus" class="size-4" /> {{ 'entry.addCredit' | transloco }}
+        <app-icon name="circleUp" class="size-6" />
+        <span
+          class="pointer-events-none absolute right-0 bottom-full mb-2 rounded-lg bg-navy px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap text-white opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
+          aria-hidden="true"
+          >{{ 'entry.addCredit' | transloco }}</span
+        >
       </button>
     </div>
   `,

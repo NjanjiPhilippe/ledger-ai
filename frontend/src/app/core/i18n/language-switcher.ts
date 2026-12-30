@@ -9,17 +9,17 @@ import { LANGUAGES, Language, LanguageService } from './language.service';
   template: `
     <div
       role="group"
-      class="inline-flex overflow-hidden rounded-lg border border-silver bg-white text-xs font-medium"
+      class="inline-flex overflow-hidden rounded-lg bg-fog p-0.5 text-xs font-semibold"
       [attr.aria-label]="'language.label' | transloco"
     >
       @for (language of languages; track language) {
         <button
           type="button"
-          class="px-3 py-1.5 uppercase"
+          class="min-h-11 px-3 uppercase focus-visible:-outline-offset-2"
           [class]="
             languageService.current() === language
-              ? 'bg-ink text-white'
-              : 'bg-white text-graphite hover:bg-fog'
+              ? 'rounded-md bg-pale text-azure-deep'
+              : 'rounded-md text-graphite hover:bg-mist'
           "
           [attr.aria-pressed]="languageService.current() === language"
           [attr.aria-label]="'language.' + language | transloco"

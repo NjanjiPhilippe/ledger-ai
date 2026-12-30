@@ -130,6 +130,13 @@ class PostThenReverseScenarioTest {
         }
 
         @Override
+        public Map<AccountId, DebitCreditTotals> sumPostedLinesByAccount(TenantId tenantId,
+                                                                          java.time.Instant from,
+                                                                          java.time.Instant to) {
+            throw new UnsupportedOperationException("not used by this scenario");
+        }
+
+        @Override
         public Map<AccountId, DebitCreditTotals> sumPostedLinesByAccount(TenantId tenantId) {
             Map<AccountId, BigDecimal[]> sums = new HashMap<>();
             for (JournalEntry entry : store.values()) {

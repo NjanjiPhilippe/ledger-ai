@@ -1,6 +1,9 @@
 import type { components } from './schema';
 
 /** Types of the API, generated from the versioned contract (docs/api/openapi.json): `npm run api:generate`. */
+export type Me = components['schemas']['MeResponse'];
+export type CompanyResponse = components['schemas']['CompanyResponse'];
+export type NameCompanyRequest = components['schemas']['NameCompanyRequest'];
 export type AccountResponse = components['schemas']['AccountResponse'];
 export type AccountType = AccountResponse['type'];
 export type PagedAccounts = components['schemas']['PagedResponseAccountResponse'];
@@ -20,6 +23,10 @@ export interface EntryFilters {
   readonly status?: JournalEntryStatus;
   readonly createdFrom?: string;
   readonly createdTo?: string;
+  /** Words the description contains. */
+  readonly text?: string;
+  /** An account one of the entry's lines is on. */
+  readonly accountId?: string;
 }
 /** Trial balance lines of one account type, with their subtotals (a view of the report, not an API type). */
 export interface BalanceGroup {

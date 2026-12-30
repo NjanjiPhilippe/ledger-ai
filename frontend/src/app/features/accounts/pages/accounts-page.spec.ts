@@ -54,7 +54,7 @@ describe('AccountsPage', () => {
 
     expect(element.querySelectorAll('[data-testid="account-row"]')).toHaveLength(2);
     expect(text(element, 'total')).toBe('2 accounts');
-    expect(text(element, 'page-of')).toBe('Page 1 of 1');
+    expect(element.querySelectorAll('[data-testid="page-number"]')).toHaveLength(1);
   });
 
   it('says so when there is no account yet', async () => {
@@ -79,17 +79,16 @@ describe('AccountsPage', () => {
     expect(element.querySelectorAll('[data-testid="account-row"]')).toHaveLength(1);
   });
 
-  it('disables the pagination buttons at the ends and moves forward when allowed', async () => {
+  it('disables the chevrons at the ends and goes to the page asked for', async () => {
     list.mockReturnValue(of(pageOf([CASH], { page: 0, totalPages: 3, totalElements: 41 })));
     const { fixture, element } = await open();
+    const button = (id: string) =>
+      element.querySelector(`[data-testid="${id}"]`) as HTMLButtonElement;
 
-    const [previous, next] = Array.from(
-      element.querySelectorAll('nav button'),
-    ) as HTMLButtonElement[];
-    expect(previous.disabled).toBe(true);
-    expect(next.disabled).toBe(false);
+    expect(button('page-previous').disabled).toBe(true);
+    expect(button('page-next').disabled).toBe(false);
 
-    next.click();
+    button('page-next').click();
     await fixture.whenStable();
     expect(list).toHaveBeenLastCalledWith(1, 20, {});
   });
@@ -127,18 +126,28 @@ describe('AccountsPage actions', () => {
     input.dispatchEvent(new Event('input'));
   }
 
+  const describedBy = (element: HTMLElement, selector: string) =>
+    element.querySelector(selector)?.getAttribute('aria-describedby');
+
+  async function menu(fixture: { whenStable(): Promise<unknown> }, el: HTMLElement, id: string) {
+    (q(el, 'row-menu') as HTMLElement).click();
+    await fixture.whenStable();
+    (q(el, `action-${id}`) as HTMLElement).click();
+    await fixture.whenStable();
+  }
+
   it('offers nothing to change to a viewer', async () => {
     const { element } = await open(['viewer']);
 
     expect(q(element, 'new-account')).toBeNull();
-    expect(q(element, 'edit-account')).toBeNull();
+    expect(q(element, 'row-menu')).toBeNull();
   });
 
   it('lets an accountant create an account, but not edit one', async () => {
     const { element } = await open(['accountant']);
 
     expect(q(element, 'new-account')).not.toBeNull();
-    expect(q(element, 'edit-account')).toBeNull();
+    expect(q(element, 'row-menu')).toBeNull();
   });
 
   it('creates an account, confirms with a toast, closes the form and reloads the list', async () => {
@@ -185,6 +194,8 @@ describe('AccountsPage actions', () => {
 
     expect(create).not.toHaveBeenCalled();
     expect(q(element, 'name-error')?.textContent).toContain('Enter a name');
+    expect(describedBy(element, '#account-name')).toBe('account-name-error');
+    expect(describedBy(element, '#account-currency')).toBeNull();
   });
 
   it('refuses a currency that is not three letters', async () => {
@@ -199,14 +210,15 @@ describe('AccountsPage actions', () => {
 
     expect(create).not.toHaveBeenCalled();
     expect(q(element, 'currency-error')).not.toBeNull();
+    expect(describedBy(element, '#account-currency')).toBe('account-currency-error');
+    expect(describedBy(element, '#account-name')).toBeNull();
   });
 
   it('lets an administrator rename an account and deactivate it', async () => {
     const { fixture, element } = await open(['admin']);
     update.mockReturnValue(of({ ...CASH, name: 'Main cash', active: false }));
 
-    q(element, 'edit-account')?.click();
-    await fixture.whenStable();
+    await menu(fixture, element, 'edit');
     type(element, '#account-name', 'Main cash');
     (element.querySelector('input[type="checkbox"]') as HTMLInputElement).click();
     q(element, 'save')?.click();
@@ -216,11 +228,35 @@ describe('AccountsPage actions', () => {
     expect(q(element, 'account-form')).toBeNull();
   });
 
+  it('deactivates from the row menu only once confirmed', async () => {
+    const { fixture, element } = await open(['admin']);
+    update.mockReturnValue(of({ ...CASH, active: false }));
+
+    await menu(fixture, element, 'toggle');
+    expect(update).not.toHaveBeenCalled();
+    q(element, 'confirm-ok')?.click();
+    await fixture.whenStable();
+
+    expect(update).toHaveBeenCalledWith(CASH.id, { name: CASH.name, active: false });
+    expect(q(element, 'confirm-dialog')).toBeNull();
+  });
+
+  it('closes the form with the cross', async () => {
+    const { fixture, element } = await open(['accountant']);
+
+    q(element, 'new-account')?.click();
+    await fixture.whenStable();
+    q(element, 'dialog-close')?.click();
+    await fixture.whenStable();
+
+    expect(q(element, 'account-form')).toBeNull();
+    expect(create).not.toHaveBeenCalled();
+  });
+
   it('does not offer to change the type or the currency of an existing account', async () => {
     const { fixture, element } = await open(['admin']);
 
-    q(element, 'edit-account')?.click();
-    await fixture.whenStable();
+    await menu(fixture, element, 'edit');
 
     expect(element.querySelector('#account-type')).toBeNull();
     expect(element.querySelector('#account-currency')).toBeNull();

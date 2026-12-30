@@ -1,12 +1,21 @@
 import { computed, inject, Injectable, signal, WritableSignal } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 import {
   AccountType,
   PagedAccounts,
   PagedJournalEntries,
   TrialBalance,
 } from '../../../core/api/api-types';
+import {
+  abs,
+  parseDecimal,
+  subtract,
+  sum,
+  toDecimalString,
+  ZERO,
+} from '../../../shared/money/decimal';
 import { DashboardApi } from '../data-access/dashboard.api';
+import { Period } from '../../../shared/period/period';
 
 export type LoadStatus = 'loading' | 'loaded' | 'error';
 
@@ -20,14 +29,24 @@ const RECENT_ENTRIES = 5;
 const ACCOUNTS_SHOWN = 100;
 
 /**
- * The three sections of the dashboard load independently: one that fails (an unavailable report, a role that
+ * The sections of the dashboard load independently: one that fails (an unavailable report, a role that
  * cannot see it) shows its own retry and does not take the others down. Errors are already toasted by the interceptor.
  */
 @Injectable()
 export class DashboardStore {
   private readonly api = inject(DashboardApi);
+  /** The last request of each section. */
+  private readonly requests = new Map<unknown, Subscription>();
 
+  /** The period the figures cover; empty means the whole ledger. */
+  readonly period = signal<Period>({});
+  /** The postings within the period. */
   readonly trialBalance = signal<Loadable<TrialBalance>>(LOADING);
+  /** The position at the end of the period: assets are a stock, not a flow. Only loaded when a period starts. */
+  private readonly position = signal<Loadable<TrialBalance>>(LOADING);
+  private readonly positionReport = computed(() =>
+    this.period().from ? this.position() : this.trialBalance(),
+  );
   readonly entries = signal<Loadable<PagedJournalEntries>>(LOADING);
   readonly accounts = signal<Loadable<PagedAccounts>>(LOADING);
 
@@ -39,25 +58,51 @@ export class DashboardStore {
     return names;
   });
 
-  readonly activeAccounts = computed(
-    () => this.accounts().data?.content.filter((a) => a.active).length ?? 0,
-  );
-  readonly totalAccounts = computed(() => this.accounts().data?.totalElements ?? 0);
+  readonly drafts = signal<Loadable<PagedJournalEntries>>(LOADING);
 
-  readonly accountsByType = computed(() => {
-    const counts = new Map<AccountType, number>();
-    this.accounts().data?.content.forEach((a) => counts.set(a.type, (counts.get(a.type) ?? 0) + 1));
-    return counts;
+  /** The headline figures, computed exactly from the trial balance (balances are on each type's normal side). */
+  readonly figures = computed(() => {
+    const report = this.trialBalance().data;
+    if (!report) {
+      return null;
+    }
+    const dec = (value: string) => parseDecimal(value) ?? ZERO;
+    const of = (r: TrialBalance, type: AccountType) =>
+      sum(r.lines.filter((l) => l.accountType === type).map((l) => dec(l.balance)));
+    const position = this.positionReport().data;
+    return {
+      assets: position ? toDecimalString(of(position, 'ASSET')) : null,
+      netResult: toDecimalString(subtract(of(report, 'REVENUE'), of(report, 'EXPENSE'))),
+      gap: toDecimalString(abs(subtract(dec(report.totalDebits), dec(report.totalCredits)))),
+    };
   });
 
+  loadDrafts(): void {
+    this.fetch(this.api.draftEntries(RECENT_ENTRIES), this.drafts);
+  }
+
   load(): void {
+    this.loadDrafts();
     this.loadTrialBalance();
     this.loadEntries();
     this.loadAccounts();
   }
 
+  /** Both reports follow the period. */
   loadTrialBalance(): void {
-    this.fetch(this.api.trialBalance(), this.trialBalance);
+    const period = this.period();
+    this.fetch(this.api.trialBalance(period), this.trialBalance);
+    if (period.from) {
+      this.fetch(this.api.trialBalance(period.to ? { to: period.to } : {}), this.position);
+    }
+  }
+
+  setPeriod(period: Period): void {
+    if (period.from === this.period().from && period.to === this.period().to) {
+      return;
+    }
+    this.period.set(period);
+    this.loadTrialBalance();
   }
 
   loadEntries(): void {
@@ -69,10 +114,15 @@ export class DashboardStore {
   }
 
   private fetch<T>(source: Observable<T>, target: WritableSignal<Loadable<T>>): void {
+    // Only the last request counts: a slower, older answer or failure must not replace it.
+    this.requests.get(target)?.unsubscribe();
     target.set(LOADING);
-    source.subscribe({
-      next: (data) => target.set({ status: 'loaded', data }),
-      error: () => target.set({ status: 'error', data: null }),
-    });
+    this.requests.set(
+      target,
+      source.subscribe({
+        next: (data) => target.set({ status: 'loaded', data }),
+        error: () => target.set({ status: 'error', data: null }),
+      }),
+    );
   }
 }

@@ -35,7 +35,7 @@ Run the backend commands from `backend/`, and `docker compose` from the reposito
 | Keycloak resource server, role hierarchy | ✅ | `viewer` < `accountant` < `admin` |
 | Liquibase migrations, OpenAPI/Swagger | ✅ | |
 | Architecture rules enforced by tests (ArchUnit) | ✅ | [ADR 0001](docs/adr/0001-hexagonal-conventions.md) |
-| Multi-tenancy | 🚧 | Single tenant by design, **multi-tenant-ready**: every table and repository is tenant-scoped behind a `TenantContext` port |
+| Multi-tenancy | ✅ | One company per user, read from the `tenant_id` claim of the access token; no company, no access (403). Isolation is proven by `TenantIsolationTest`, and the database refuses references between two companies (`TenantIntegrityTest`). An admin names the company from the sidebar. Attaching a user to a company is done in Keycloak. [ADR 0004](docs/adr/0004-multi-tenancy.md) |
 | AI advisor hardening | 🚧 | Timeouts, structured output, ratios computed in the domain |
 | Chart of accounts, general ledger (account statement) | 📅 | |
 | Balance sheet, income statement, reports as of a date | 📅 | |
@@ -116,8 +116,30 @@ cd backend
 |---|---|
 | API (profile `local`) | 8085 |
 | Keycloak | 8180 |
-| PostgreSQL | 5432 |
+| PostgreSQL | 5433 (host side; 5432 inside the container) |
 | Angular frontend (`ng serve`) | 4200 |
+
+### Everything in containers
+
+PostgreSQL, Keycloak, the API (profile `docker`) and the frontend (nginx), all built from this repository:
+
+```bash
+docker compose --profile app up -d --build
+```
+
+Then open http://localhost:4200 (users: `viewer` / `accountant` / `admin`, password = username). The API is on
+http://localhost:8085. Without `--profile app`, `docker compose up -d` still starts only PostgreSQL and Keycloak, for
+development with `./mvnw spring-boot:run` and `ng serve`. Do not run the API both ways at once: both use port 8085.
+
+### Jenkins (local)
+
+```bash
+docker compose -f docker-compose.jenkins.yml up -d --build
+```
+
+Open http://localhost:8090 (first admin password: `docker logs ledgerai-jenkins`), then create a *Pipeline* job from
+SCM pointing at this repository: the `Jenkinsfile` runs the backend and frontend checks, then builds both images.
+Jenkins uses the host's Docker through its socket and runs as root: local use only.
 
 - Swagger UI: http://localhost:8085/swagger-ui.html
 - Health: http://localhost:8085/actuator/health
@@ -130,6 +152,9 @@ cd backend
 | `viewer` | viewer | read accounts, entries, reports, ask the advisor |
 | `accountant` | accountant | + create accounts, record and post entries |
 | `admin` | admin | + rename/deactivate accounts, reverse entries |
+| `admin-b` | admin | the same, in a **second company**: sees none of the first one's books |
+
+The company of a user is the `tenant_id` attribute in Keycloak, which only a Keycloak administrator can edit.
 
 **Get a token and call the API** (the `ledgerai-dev` client is a local-only shortcut for curl/Postman; the
 frontend client uses Authorization Code + PKCE):
@@ -214,6 +239,7 @@ curl -s -X POST localhost:8085/api/v1/advisor/analyze-ledger -H "Authorization: 
 | `POST /api/v1/advisor/analyze-ledger`, `/analyze` | viewer |
 | `POST /api/v1/admin/projections/balances/rebuild` | admin |
 | `GET /api/v1/me` | authenticated |
+| `PUT /api/v1/company` | admin |
 
 Authoritative documentation: the OpenAPI spec served by the application.
 
@@ -226,7 +252,19 @@ cd backend
 
 Unit tests per layer (domain, use cases, adapters, mappers, controllers), a framework-free scenario test
 (post then reverse nets every account to zero), architecture rules (ArchUnit) and a consistency test for the
-shipped Keycloak realm. Persistence tests use H2; Testcontainers/PostgreSQL is planned.
+shipped Keycloak realm. Persistence tests use H2, except `TenantIntegrityPostgresTest` (no reference between two companies),
+`TenantUpgradePostgresTest` (existing books get their company), `JournalEntrySpecificationsPostgresTest` (period bounds, to
+the microsecond) and `JournalImmutabilityPostgresTest`: it proves on a real PostgreSQL that the ledger cannot be rewritten
+from SQL (triggers in `journal_immutability.yml`). All four are skipped unless
+`LEDGERAI_TEST_POSTGRES_URL` is set. CI and Jenkins provide a PostgreSQL for them. Locally:
+
+```bash
+docker compose up -d postgres
+docker exec ledgerai-postgres createdb -U ledgerai ledgerai_test
+cd backend
+LEDGERAI_TEST_POSTGRES_URL=jdbc:postgresql://localhost:5433/ledgerai_test ./mvnw test
+# PowerShell: $env:LEDGERAI_TEST_POSTGRES_URL = "jdbc:postgresql://localhost:5433/ledgerai_test"; ./mvnw test
+```
 
 ## Troubleshooting
 
@@ -239,6 +277,8 @@ shipped Keycloak realm. Persistence tests use H2; Testcontainers/PostgreSQL is p
   starter. `ResourceServerJwtValidationTest` guards this.
 - **After recreating the Keycloak container**: the realm's signing keys are regenerated on every import, so
   restart the API and request a new token.
+- **403 "This user is not attached to a company"**: the token has no `tenant_id`. The realm file is only imported into
+  a new Keycloak container, so after pulling a realm change run `docker compose up -d --force-recreate keycloak`.
 - **Which token to use**: `ledgerai-dev` (password grant) is for curl/Postman only; the frontend uses
   `ledgerai-frontend` with Authorization Code + PKCE.
 
@@ -251,8 +291,13 @@ Documented rather than hidden, and the source of the next episodes:
   no projection row yet can collide on the primary key: one fails cleanly and can be retried.
 - **Single currency per ledger in reports.** The trial balance takes its currency from the first account.
 - **AI advisor**: no HTTP timeouts or retries, the model computes figures itself, and results are not stored.
-- **Tests**: persistence tests (including the concurrency test) run on H2 while production uses PostgreSQL;
-  Testcontainers is planned.
+- **Tests**: persistence tests (including the concurrency test) run on H2 while production uses PostgreSQL; only
+  the database immutability, tenant integrity and tenant upgrade tests run on a real PostgreSQL (see Tests). Testcontainers is planned.
+- **Database guard.** PostgreSQL refuses any UPDATE or DELETE on journal lines, any DELETE on journal entries, and
+  any change to an entry other than the DRAFT → POSTED → REVERSED status moves. It does not yet refuse an INSERT
+  of an extra line into an already posted entry (a deferred check that debits equal credits per entry would close
+  that), nor a TRUNCATE, and the table owner can still disable the triggers. Separate database roles are the
+  stronger next step.
 
 ## Tech stack
 

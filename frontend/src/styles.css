@@ -1,27 +1,94 @@
 @import 'tailwindcss';
 
-/* Style A of the design system: Inkwell Navy carries everything, Mint Signal is the only accent (focus, active marker). */
+/*
+ * White plus three colours from one wheel (HSB): teal (hue 174) for navigation and links, amber (the teal hue minus the
+ * golden angle 137.5, so 36.5, at 95% brightness) for the primary action and drafts, and a deep teal (same hue,
+ * 27% brightness) for dark surfaces and text on amber. A light teal (31% saturation, 81% brightness) borders information.
+ * Keyboard focus is the teal of the links (4.8:1 on white, where 3:1 is the minimum): the light teal is too pale (1.8:1).
+ * Green = success and balanced, red = error and destructive.
+ * Amber is too light for white text (2.4:1): the text on it is the deep teal (4.7:1).
+ */
 @theme {
-  --color-ink: #1a2b3b;
-  --color-ink-soft: #314352;
-  --color-graphite: #687887;
-  --color-steel: #8995a1;
-  --color-fog: #edf0f2;
-  --color-silver: #caced2;
-  --color-mist: #e1e5e9;
-  --color-mint: #31f2bf;
-  --color-positive: #0f7b5a;
-  --color-positive-soft: #e3f8f0;
+  --color-ink: #101828;
+  --color-navy: #00453e;
+  --color-azure: #008073;
+  --color-azure-deep: #006157;
+  --color-pale: #dff7f5;
+  --color-sky: #8fcfc8;
+  --color-focus: var(--color-azure);
+  --color-accent: #f29300;
+  --color-on-accent: #00453e;
+  --color-accent-deep: #d98400;
+  --color-neutral-soft: #e3e9f3;
+  --color-graphite: #566077;
+  --color-steel: #8995a9;
+  --color-fog: #f3f6fb;
+  --color-silver: #cbd3e1;
+  --color-mist: #e4e9f2;
+  --color-positive: #1f6b4a;
+  --color-positive-soft: #e5f2ec;
   --color-negative: #b42318;
   --color-negative-soft: #fdecea;
   --color-caution: #8a5a00;
   --color-caution-soft: #fdf3dc;
-  --font-sans:
-    'Untitled Sans', Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
-    Roboto, sans-serif;
-  --font-mono: 'Input Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --shadow-card: 0 1px 3px rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
-  --shadow-lift: 0 6px 8px rgb(12 25 39 / 0.03), 0 18px 22px rgb(12 25 39 / 0.09);
+  --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Sora Variable', 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
+  --shadow-card: 0 1px 3px rgb(0 69 62 / 0.06);
+  --shadow-lift: 0 16px 36px rgb(0 69 62 / 0.18);
+}
+
+/* Every control, unless it styles its own focus. The gap keeps the outline apart from a fill of the same colour. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}
+
+h1,
+h2 {
+  font-family: var(--font-display);
+}
+
+/* One filled action per view; the others are soft fills, never bare outlines. */
+@utility btn {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  padding: 0.5rem 1.125rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  &:hover {
+    filter: brightness(0.96);
+  }
+  &:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+}
+
+@utility btn-primary {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+@utility btn-soft {
+  background: var(--color-pale);
+  color: var(--color-azure-deep);
+}
+
+@utility btn-neutral {
+  background: var(--color-neutral-soft);
+  color: var(--color-ink);
+}
+
+@utility btn-danger {
+  background: var(--color-negative);
+  color: #fff;
 }
 
 body {

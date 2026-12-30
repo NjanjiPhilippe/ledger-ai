@@ -1,0 +1,16 @@
+# Jenkins, local only:  docker compose -f docker-compose.jenkins.yml up -d --build
+# Then open http://localhost:8090 (the first admin password: docker logs ledgerai-jenkins).
+services:
+  jenkins:
+    build: ./jenkins
+    container_name: ledgerai-jenkins
+    # Root so that the job can use the mounted Docker socket. Acceptable on a personal machine, not on a server.
+    user: root
+    ports:
+      - "8090:8080"
+    volumes:
+      - ledgerai-jenkins-home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+  ledgerai-jenkins-home:

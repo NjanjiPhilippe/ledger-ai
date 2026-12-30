@@ -38,7 +38,10 @@ type Action = 'post' | 'reverse';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-6">
-      <nav class="flex items-center gap-2 text-sm text-graphite" aria-label="breadcrumb">
+      <nav
+        class="flex items-center gap-2 text-sm text-graphite"
+        [attr.aria-label]="'entries.breadcrumb' | transloco"
+      >
         <a routerLink="/entries" class="hover:text-ink hover:underline">{{
           'entries.title' | transloco
         }}</a>
@@ -54,10 +57,7 @@ type Action = 'post' | 'reverse';
           >
             <app-icon name="book" class="size-8" />
             <p>{{ 'entries.notFound' | transloco }}</p>
-            <a
-              routerLink="/entries"
-              class="rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-white hover:bg-ink-soft"
-            >
+            <a routerLink="/entries" class="btn btn-primary">
               {{ 'entries.back' | transloco }}
             </a>
           </div>
@@ -69,11 +69,7 @@ type Action = 'post' | 'reverse';
             data-testid="error"
           >
             <p>{{ 'entries.detailFailed' | transloco }}</p>
-            <button
-              type="button"
-              class="mt-2 rounded-lg bg-ink px-3 py-1.5 text-sm font-medium text-white hover:bg-ink-soft"
-              (click)="reload()"
-            >
+            <button type="button" class="btn btn-soft mt-2" (click)="reload()">
               {{ 'common.retry' | transloco }}
             </button>
           </div>
@@ -91,18 +87,18 @@ type Action = 'post' | 'reverse';
                 @if (canPost()) {
                   <button
                     type="button"
-                    class="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-white shadow-card hover:bg-ink-soft"
+                    class="btn btn-primary"
                     (click)="ask('post')"
                     data-testid="post"
                   >
-                    <app-icon name="checkCircle" class="size-4 text-mint" />
+                    <app-icon name="checkCircle" class="size-4" />
                     {{ 'entries.post' | transloco }}
                   </button>
                 }
                 @if (canReverse()) {
                   <button
                     type="button"
-                    class="inline-flex items-center gap-2 rounded-full border border-negative bg-white px-5 py-2.5 text-sm font-medium text-negative hover:bg-negative-soft"
+                    class="btn bg-negative-soft text-negative"
                     (click)="ask('reverse')"
                     data-testid="reverse"
                   >
